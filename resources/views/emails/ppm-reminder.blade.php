@@ -70,7 +70,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>EliteFlow PPM Reminder</h1>
+            <h1>PMP APP PPM Reminder</h1>
         </div>
         <div class="content">
             @if($reminderType === 'customer')
@@ -103,10 +103,10 @@
             
             <p><strong>Reminder sent:</strong> {{ now()->format('Y-m-d H:i:s') }}</p>
             
-            <a href="{{ config('app.url') }}" class="button">View in EliteFlow</a>
+            <a href="{{ config('app.url') }}" class="button">View in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated reminder from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated reminder from PMP APP - Elite Tech Precision Ltd</p>
             <p>Please do not reply to this email.</p>
         </div>
     </div>

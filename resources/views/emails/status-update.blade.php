@@ -76,7 +76,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>EliteFlow Status Update</h1>
+            <h1>PMP APP Status Update</h1>
         </div>
         <div class="content">
             <h2>{{ ucfirst($entityType) }} Status Changed</h2>
@@ -97,15 +97,15 @@
             </div>
             
             @if(isset($isAdmin) && $isAdmin)
-                <p>This status change was performed in the EliteFlow system. This notification is for administrative purposes.</p>
+                <p>This status change was performed in the PMP APP system. This notification is for administrative purposes.</p>
             @else
-                <p>This status change was performed in the EliteFlow system. If you did not authorize this change, please contact your administrator immediately.</p>
+                <p>This status change was performed in the PMP APP system. If you did not authorize this change, please contact your administrator immediately.</p>
             @endif
             
-            <a href="{{ config('app.url') }}" class="button">View in EliteFlow</a>
+            <a href="{{ config('app.url') }}" class="button">View in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated notification from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated notification from PMP APP - Elite Tech Precision Ltd</p>
             <p>Please do not reply to this email.</p>
         </div>
     </div>

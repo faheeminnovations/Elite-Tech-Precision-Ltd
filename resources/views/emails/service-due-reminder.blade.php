@@ -70,7 +70,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>EliteFlow Service Due Reminder</h1>
+            <h1>PMP APP Service Due Reminder</h1>
         </div>
         <div class="content">
             <h2>Service Scheduled</h2>
@@ -99,10 +99,10 @@
             
             <p><strong>Reminder sent:</strong> {{ now()->format('Y-m-d H:i:s') }}</p>
             
-            <a href="{{ route('services.show', $service->id) }}" class="button">View Service in EliteFlow</a>
+            <a href="{{ route('services.show', $service->id) }}" class="button">View Service in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated reminder from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated reminder from PMP APP - Elite Tech Precision Ltd</p>
             <p>Please do not reply to this email.</p>
         </div>
     </div>

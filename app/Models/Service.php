@@ -58,8 +58,10 @@ class Service extends Model
         'last_email_sent',
         'next_email_due',
         'region_id',
+        'customer_id',
         'site_id',
         'door_id',
+        'contract_id',
     ];
 
     protected $attributes = [
@@ -73,19 +75,54 @@ class Service extends Model
         'next_email_due' => 'date',
     ];
 
-    public function region()
+    public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class);
     }
 
-    public function site()
+    public function customer(): BelongsTo
     {
-        return $this->belongsTo(CustomerSite::class, 'site_id');
+        return $this->belongsTo(Customer::class);
     }
 
-    public function door()
+    public function site(): BelongsTo
     {
-        return $this->belongsTo(Door::class);
+        return $this->belongsTo(CustomerSite::class, 'site_id')->withTrashed();
+    }
+
+    public function door(): BelongsTo
+    {
+        return $this->belongsTo(Door::class)->withTrashed();
+    }
+
+    public function contract(): BelongsTo
+    {
+        return $this->belongsTo(Contract::class)->withTrashed();
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Service $service) {
+            if ($service->site_id) {
+                $site = CustomerSite::withTrashed()->with(['customer' => fn ($q) => $q->withTrashed(), 'region'])->find($service->site_id);
+                if ($site) {
+                    $service->region_id = $site->region_id;
+                    $service->customer_id = $site->customer_id;
+                    $service->site_installation = $site->site_name;
+                    $service->area = $site->area ?: ($site->region?->name ?? $service->area);
+                    if ($site->customer) {
+                        $service->customer_name = $site->customer->name;
+                    }
+                }
+            } elseif ($service->customer_id) {
+                $customer = Customer::withTrashed()->with('primaryRegion')->find($service->customer_id);
+                if ($customer) {
+                    $service->customer_name = $customer->name;
+                    $service->region_id = $service->region_id ?: $customer->primary_region_id;
+                    $service->area = $service->area ?: ($customer->primaryRegion?->name ?? $customer->region);
+                }
+            }
+        });
     }
 
     public function notificationLogs()

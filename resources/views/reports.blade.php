@@ -1,170 +1,212 @@
 <x-app-layout>
-    <div class="card ef p-3 mb-3">
-        <div class="section-head">
-            <div>
-                <h2>Reports & Excel Export</h2>
-                <div class="section-sub">Ireland-ready management, operations and customer reporting</div>
+<style>
+    .rp-wrap { max-width: 1240px; margin: 0 auto; }
+    .rp-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        border-radius: 16px;
+        color: #fff;
+        padding: 1.4rem 1.75rem;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    .rp-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .rp-kpi {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #fff;
+        padding: 1rem 1.15rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+    @media print {
+        .no-print { display: none !important; }
+    }
+</style>
+
+<div class="container-fluid py-3 rp-wrap">
+    <div class="rp-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="text-uppercase small fw-semibold opacity-75 mb-1" style="letter-spacing: 0.08em;">
+                <i class="bi bi-bar-chart-fill text-warning me-1"></i>Business Intelligence
             </div>
-            <span class="tag tag-upcoming"><span>EUR · Dublin</span></span>
+            <h3 class="fw-bold mb-1">
+                Reports & Regional Breakdown
+                @if($selectedRegion)
+                    — {{ $selectedRegion->name }}
+                @endif
+            </h3>
+            <p class="mb-0 small opacity-75">
+                Track customers, sites, doors installed, and active contracts across all 26 counties of Ireland.
+            </p>
         </div>
-        <div class="report-builder">
-            <form method="GET" action="{{ route('reports') }}" id="reportForm">
-                <div class="row g-2 align-items-end mb-2">
-                    <div class="col-12">
-                        <label class="form-label">Report</label>
-                        <select class="form-select" name="type" id="repType">
-                            @foreach($reportTypes as $key => $label)
-                                <option value="{{ $key }}" @selected($type === $key)">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-3">
-                        <label class="form-label">Area</label>
-                        <select name="area" class="form-select">
-                            <option value="">All areas</option>
-                            @foreach($areas as $areaOption)
-                                <option value="{{ $areaOption }}" @selected($area === $areaOption)">{{ $areaOption }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-3">
-                        <label class="form-label">Category</label>
-                        <select name="category" class="form-select">
-                            <option value="">All categories</option>
-                            @foreach($categories as $key => $label)
-                                <option value="{{ $key }}" @selected($category === $key)">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-3">
-                        <label class="form-label">Start Date</label>
-                        <input id="repStart" name="date_from" type="date" class="form-control" value="{{ $dateFrom }}">
-                    </div>
-                    <div class="col-lg-3">
-                        <label class="form-label">End Date</label>
-                        <input id="repEnd" name="date_to" type="date" class="form-control" value="{{ $dateTo }}">
-                    </div>
-                </div>
-                <div class="row g-2 align-items-end">
-                    <div class="col-lg-3">
-                        <label class="form-label">Customer</label>
-                        <select id="repCustomer" name="customer" class="form-select">
-                            <option value="">All customers</option>
-                            @foreach($customers as $c)
-                                <option value="{{ $c->id }}" @selected($customer == $c->id)>{{ $c->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-2">
-                        <label class="form-label">Engineer</label>
-                        <select name="engineer" id="repEngineer" class="form-select">
-                            <option value="">All</option>
-                            @foreach($engineers as $eng)
-                                <option value="{{ $eng->name }}" @selected($engineer == $eng->name)">{{ $eng->name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-lg-2">
-                        <label class="form-label">System</label>
-                        <select name="system" class="form-select">
-                            <option value="">All</option>
-                            <option value="PPM" @selected($system === 'PPM')">PPM</option>
-                            <option value="Repair" @selected($system === 'Repair')">Repair</option>
-                            <option value="Installation" @selected($system === 'Installation')">Installation</option>
-                            <option value="Service Call" @selected($system === 'Service Call')">Service Call</option>
-                            <option value="Inspection" @selected($system === 'Inspection')">Inspection</option>
-                        </select>
-                    </div>
-                    <div class="col-lg-2">
-                        <button type="submit" class="btn btn-ef-primary w-100"><i class="bi bi-file-earmark-excel me-1"></i> Export Excel</button>
-                    </div>
-                </div>
-            </form>
+        <div class="d-flex gap-2 no-print">
+            <button onclick="window.print()" class="btn btn-light btn-sm fw-bold px-3">
+                <i class="bi bi-printer me-1"></i>Print Report
+            </button>
+            <a href="{{ route('export.customers') }}" class="btn btn-outline-light btn-sm fw-semibold px-3">
+                <i class="bi bi-download me-1"></i>Export CSV
+            </a>
         </div>
     </div>
 
-    <div class="row g-3">
-        @foreach([
-            'area-ppm-schedule' => ['icon' => 'bi-geo-alt', 'title' => 'Area PPM Schedule', 'desc' => '3-week lookahead by area — chain and new customers.'],
-            'upcoming-ppms' => ['icon' => 'bi-calendar-week', 'title' => 'Upcoming PPMs', 'desc' => 'PPMs due in the selected date range.'],
-            'overdue-ppms' => ['icon' => 'bi-exclamation-triangle', 'title' => 'Overdue PPMs', 'desc' => 'Outstanding visits requiring action.'],
-            'expiring-contracts' => ['icon' => 'bi-hourglass-split', 'title' => 'Contracts Expiring Soon', 'desc' => 'Renewal and retention planning.'],
-            'customers-no-contract' => ['icon' => 'bi-person-x', 'title' => 'Customers Without Contract', 'desc' => 'Sales opportunity and follow-up list.'],
-            'customer-responses' => ['icon' => 'bi-envelope-check', 'title' => 'Customer Responses', 'desc' => 'Accepted and declined PPM responses.'],
-            'service-jobs' => ['icon' => 'bi-wrench-adjustable', 'title' => 'Service Jobs', 'desc' => 'Scheduled, active and completed service work.'],
-            'contracts-register' => ['icon' => 'bi-file-earmark-text', 'title' => 'Contracts Register', 'desc' => 'Contract status, expiry, frequency and next PPM.'],
-            'customer-register' => ['icon' => 'bi-people', 'title' => 'Customer Register', 'desc' => 'Customer contacts, addresses and job references.'],
-        ] as $reportKey => $card)
-            <div class="col-md-6 col-xl-4">
-                <div class="report-card" onclick="selectReport('{{ $reportKey }}')">
-                    <i class="bi {{ $card['icon'] }} rep-icon"></i>
-                    <h6>{{ $card['title'] }}</h6>
-                    <p>{{ $card['desc'] }}</p>
-                </div>
+    <!-- Filters -->
+    <form method="GET" class="rp-card p-3 mb-4 no-print">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted mb-1">Region (Ireland County)</label>
+                <select name="region_id" class="form-select form-select-sm">
+                    <option value="">All Ireland Regions</option>
+                    @foreach($regions as $region)
+                        <option value="{{ $region->id }}" @selected($regionId == $region->id)>
+                            {{ $region->name }} ({{ $region->customers_count }} customers)
+                        </option>
+                    @endforeach
+                </select>
             </div>
-        @endforeach
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-muted mb-1">Customer</label>
+                <select name="customer_id" class="form-select form-select-sm">
+                    <option value="">All Customers</option>
+                    @foreach($customers as $customer)
+                        <option value="{{ $customer->id }}" @selected($customerId == $customer->id)>{{ $customer->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-dark btn-sm flex-grow-1 fw-semibold">
+                    <i class="bi bi-funnel me-1"></i>Generate Report
+                </button>
+                <a href="{{ route('reports') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <!-- Summary KPIs -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-2">
+            <div class="rp-kpi">
+                <div class="small text-muted fw-semibold">Customers</div>
+                <div class="fs-3 fw-bold text-dark">{{ $summary['customers'] }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="rp-kpi">
+                <div class="small text-muted fw-semibold">Sites</div>
+                <div class="fs-3 fw-bold text-dark">{{ $summary['sites'] }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="rp-kpi">
+                <div class="small text-muted fw-semibold">Doors</div>
+                <div class="fs-3 fw-bold text-primary">{{ $summary['doors'] }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="rp-kpi">
+                <div class="small text-muted fw-semibold">Contracts</div>
+                <div class="fs-3 fw-bold text-success">{{ $summary['contracts'] }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="rp-kpi">
+                <div class="small text-muted fw-semibold">Visits</div>
+                <div class="fs-3 fw-bold text-info">{{ $summary['services'] }}</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <div class="rp-kpi">
+                <div class="small text-muted fw-semibold">Pending Resp.</div>
+                <div class="fs-3 fw-bold text-warning">{{ $summary['pending_responses'] }}</div>
+            </div>
+        </div>
     </div>
 
-    <div class="card ef p-3 mt-3">
-        <div class="section-head">
-            <div>
-                <h2>Report Preview</h2>
-                <div class="section-sub">Filtered results preview before Excel export</div>
+    <div class="row g-3 mb-4">
+        <!-- Doors by Type -->
+        <div class="col-lg-4">
+            <div class="rp-card p-3 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-door-closed text-primary me-1"></i>Doors Installed by Type</h6>
+                @forelse($doorTypes as $type => $count)
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom small">
+                        <span class="fw-semibold text-dark">{{ $type }}</span>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ $count }}</span>
+                    </div>
+                @empty
+                    <div class="small text-muted">No doors recorded for this filter.</div>
+                @endforelse
             </div>
-            <button class="btn btn-ef-outline" onclick="confirmExport()"><i class="bi bi-download"></i> Download Excel</button>
         </div>
-        <div class="stat-strip mb-3">
-            <div class="s"><b id="reportCount">{{ $preview['count'] }}</b><span>Rows</span></div>
-            <div class="s"><b>DD/MM/YYYY</b><span>Date Format</span></div>
-            <div class="s"><b>€ EUR</b><span>Currency</span></div>
-            <div class="s"><b>Europe/Dublin</b><span>Timezone</span></div>
+
+        <!-- Customers Table -->
+        <div class="col-lg-8">
+            <div class="rp-card p-3 h-100">
+                <h6 class="fw-bold mb-3"><i class="bi bi-people text-primary me-1"></i>Customers & Doors Breakdown</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Customer</th>
+                                <th>Region</th>
+                                <th>Sites</th>
+                                <th>Doors</th>
+                                <th>Contracts</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            @forelse($filteredCustomers as $c)
+                                <tr>
+                                    <td class="fw-bold">
+                                        <a href="{{ route('customers.show', $c) }}" class="text-decoration-none">{{ $c->name }}</a>
+                                    </td>
+                                    <td>{{ $c->primaryRegion?->name ?? $c->region ?? '—' }}</td>
+                                    <td>{{ $c->customerSites->count() }}</td>
+                                    <td>{{ $c->customerSites->sum(fn ($s) => $s->doors->count()) }}</td>
+                                    <td>{{ $c->contracts->count() }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="5" class="text-center text-muted py-3">No customers found.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
+    </div>
+
+    <!-- Detailed Doors List -->
+    <div class="rp-card p-3">
+        <h6 class="fw-bold mb-3"><i class="bi bi-list-check text-primary me-1"></i>Installed Doors Detail</h6>
         <div class="table-responsive">
-            <table class="ef-table">
-                <thead><tr><th>Report</th><th>Customer</th><th>Reference</th><th>Date</th><th>Status</th></tr></thead>
-                <tbody id="reportPreviewBody">
-                    @forelse($preview['rows'] as $row)
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Door Name</th>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>Site</th>
+                        <th>Customer</th>
+                        <th>Region</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    @forelse($filteredDoors as $d)
                         <tr>
-                            <td>{{ $row['report'] }}</td>
-                            <td class="cell-primary">{{ $row['customer'] }}</td>
-                            <td class="mono">{{ $row['reference'] }}</td>
-                            <td class="mono">
-                                @if($type === 'area-ppm-schedule')
-                                    {{ $row['date'] }}
-                                @else
-                                    {{ $row['date'] ? \Carbon\Carbon::parse($row['date'])->format('d/m/Y') : '—' }}
-                                @endif
-                            </td>
-                            <td>{{ $row['status'] !== '—' ? \Illuminate\Support\Str::ucfirst($row['status']) : '—' }}</td>
+                            <td class="fw-semibold">{{ $d->door_name }}</td>
+                            <td>{{ $d->door_type ?: 'Unspecified' }}</td>
+                            <td>{{ $d->location_details ?: '—' }}</td>
+                            <td>{{ $d->customerSite?->site_name ?? '—' }}</td>
+                            <td>{{ $d->customerSite?->customer?->name ?? '—' }}</td>
+                            <td>{{ $d->customerSite?->region?->name ?? '—' }}</td>
                         </tr>
                     @empty
-                        <tr><td colspan="5"><div class="empty-note"><i class="bi bi-file-earmark-excel d-block mb-2"></i>No data available for the selected filters.</div></td></tr>
+                        <tr><td colspan="6" class="text-center text-muted py-3">No doors match this filter.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-
-        @if(isset($preview['pagination']) && $preview['pagination']->hasPages())
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <div class="text-muted">
-                    Showing {{ $preview['pagination']->firstItem() }} to {{ $preview['pagination']->lastItem() }} of {{ $preview['pagination']->total() }} entries
-                </div>
-                {{ $preview['pagination']->appends(request()->except('page'))->links() }}
-            </div>
-        @endif
     </div>
-
-    <script>
-        function selectReport(type) {
-            document.getElementById('repType').value = type;
-            document.getElementById('reportForm').submit();
-        }
-
-        function confirmExport() {
-            const form = document.getElementById('reportForm');
-            const params = new URLSearchParams(new FormData(form));
-            const url = @json(route('export.reports')) + '?' + params.toString();
-            window.location.href = url;
-        }
-    </script>
+</div>
 </x-app-layout>

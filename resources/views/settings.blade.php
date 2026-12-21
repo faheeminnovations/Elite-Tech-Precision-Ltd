@@ -30,7 +30,8 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;color:var(--ink-soft);">Internal reminder inbox</label>
-                    <input class="form-control mono {{ $errors->has('internal_reminder_inbox') ? 'is-invalid' : '' }}" style="max-width:300px;" type="email" name="internal_reminder_inbox" value="{{ old('internal_reminder_inbox', session('settings.internal_reminder_inbox', 'info@elitetechprecision.ie')) }}">
+                    <input class="form-control mono bg-light" style="max-width:420px;" type="text" name="internal_reminder_inbox" value="{{ env('MAIL_FROM_ADDRESS', 'elitetech.irl@gmail.com') }}" readonly>
+                    <small class="text-muted">SMTP sender address (read-only)</small>
                     @error('internal_reminder_inbox')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -78,7 +79,8 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;color:var(--ink-soft);">Reminder email</label>
-                    <input class="form-control {{ $errors->has('reminder_email') ? 'is-invalid' : '' }}" type="email" name="reminder_email" value="{{ old('reminder_email', session('settings.reminder_email', 'info@elitetechprecision.ie')) }}">
+                    <input class="form-control {{ $errors->has('reminder_email') ? 'is-invalid' : '' }}" type="text" name="reminder_email" value="{{ old('reminder_email', session('settings.reminder_email', env('MAIL_NOTIFICATION_ADDRESS', 'faheeminnovations@gmail.com'))) }}" placeholder="faheeminnovations@gmail.com, sales@elitedoors.ie">
+                    <small class="text-muted">Add one or multiple emails separated by commas (e.g. email1@domain.com, email2@domain.com).</small>
                     @error('reminder_email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

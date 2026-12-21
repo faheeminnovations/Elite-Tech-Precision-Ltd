@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
-    <title>EliteFlow — Reset Password | Elite Tech Precision Ltd</title>
+    <title>PMP APP — Reset Password | Elite Tech Precision Ltd</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -157,7 +157,7 @@
         <div class="login-logo">
             <div class="brand-mark">ET</div>
             <div>
-                <div class="login-title">EliteFlow</div>
+                <div class="login-title">PMP APP</div>
                 <div class="login-sub">Precision Engineering & Maintenance Solutions</div>
             </div>
         </div>

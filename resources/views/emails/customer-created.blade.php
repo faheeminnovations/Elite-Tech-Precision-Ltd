@@ -75,13 +75,13 @@
         </div>
         <div class="content">
             @if($recipientType === 'customer')
-                <h2>Welcome to EliteFlow!</h2>
+                <h2>Welcome to PMP APP!</h2>
                 <p>Dear {{ $customer->name }},</p>
                 <p>Welcome to Elite Tech Precision Ltd! We are pleased to have you as our valued customer.</p>
                 <div class="success-badge">ACCOUNT CREATED</div>
             @else
                 <h2>New Customer Added</h2>
-                <p>A new customer has been added to the EliteFlow system.</p>
+                <p>A new customer has been added to the PMP APP system.</p>
                 <div class="success-badge">NEW CUSTOMER</div>
             @endif
             
@@ -120,10 +120,10 @@
             
             <p><strong>Created at:</strong> {{ now()->format('Y-m-d H:i:s') }}</p>
             
-            <a href="{{ config('app.url') }}" class="button">View in EliteFlow</a>
+            <a href="{{ config('app.url') }}" class="button">View in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated notification from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated notification from PMP APP - Elite Tech Precision Ltd</p>
             <p>For questions, contact support@devfaheem.com</p>
         </div>
     </div>

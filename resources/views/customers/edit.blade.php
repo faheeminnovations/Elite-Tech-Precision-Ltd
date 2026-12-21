@@ -1,109 +1,116 @@
 <x-app-layout>
-    <style>
-        .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
-        .btn-ef-primary { background:var(--orange); border:none; color:#1a1300; font-weight:600; font-size:13px; padding:10px 18px; border-radius:8px; }
-        .btn-ef-outline { background:#fff; border:1px solid var(--line); color:var(--steel); font-weight:600; font-size:13px; padding:10px 16px; border-radius:8px; }
-        .form-label { font-size:11px; text-transform:uppercase; letter-spacing:.5px; font-weight:700; color:var(--ink-soft); }
-        .form-control, .form-select { border-radius:8px; border:1px solid var(--line); font-size:13px; padding:9px 11px; }
-        .title { font-family:Barlow Condensed,sans-serif; font-size:28px; font-weight:700; color:var(--navy); margin-bottom:4px; }
-        .sub { font-size:13px; color:var(--ink-soft); }
-        .btn-row { display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
-    </style>
-    <div class="card">
-        <div class="card">
-            <div class="title">Edit Customer</div>
-            <div class="sub">Update the selected customer record</div>
+@php
+    $regions = \App\Models\Region::orderBy('name')->get();
+@endphp
 
-            @if ($errors->any())
-                <div class="alert alert-danger mt-3">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+<style>
+    .ce-wrap { max-width: 920px; margin: 0 auto; }
+    .ce-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        border-radius: 16px;
+        color: #fff;
+        padding: 1.4rem 1.75rem;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    .ce-card {
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+</style>
 
-            <form method="POST" action="{{ route('customers.update', $customer) }}" class="mt-4" data-form-type="customer">
-                @csrf
-                @method('PUT')
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Customer Name</label>
-                        <input class="form-control" name="name" value="{{ old('name', $customer->name) }}" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Job Ref Number</label>
-                        <input class="form-control" name="job_ref" value="{{ old('job_ref', $customer->job_ref) }}">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Job Details</label>
-                        <input class="form-control" name="job_details" value="{{ old('job_details', $customer->job_details) }}">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Date of Completion</label>
-                        <input class="form-control" type="date" name="completion_date" value="{{ old('completion_date', optional($customer->completion_date)->format('Y-m-d')) }}">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">Address</label>
-                        <textarea class="form-control" rows="3" name="address">{{ old('address', $customer->address) }}</textarea>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Phone</label>
-                        <input class="form-control" type="tel" name="phone" value="{{ old('phone', $customer->phone) }}">
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Email</label>
-                        <input class="form-control" type="email" name="email" value="{{ old('email', $customer->email) }}">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label">Job Notes</label>
-                        <textarea class="form-control" rows="3" name="job_notes">{{ old('job_notes', $customer->job_notes) }}</textarea>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Status</label>
-                        <select class="form-select" name="status">
-                            <option value="new" {{ old('status', $customer->status) == 'new' ? 'selected' : '' }}>New</option>
-                            <option value="active" {{ old('status', $customer->status) == 'active' ? 'selected' : '' }}>Active</option>
-                            <option value="nocontract" {{ old('status', $customer->status) == 'nocontract' ? 'selected' : '' }}>No Contract</option>
-                            <option value="updated" {{ old('status', $customer->status) == 'updated' ? 'selected' : '' }}>Updated</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <x-category-select :value="old('category', $customer->category ?? 'new')" />
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label">Mailing Frequency</label>
-                        <select class="form-select" name="mailing_frequency">
-                            <option value="">No mailing</option>
-                            <option value="daily" {{ old('mailing_frequency', $customer->mailing_frequency) == 'daily' ? 'selected' : '' }}>Daily</option>
-                            <option value="weekly" {{ old('mailing_frequency', $customer->mailing_frequency) == 'weekly' ? 'selected' : '' }}>Weekly</option>
-                            <option value="monthly" {{ old('mailing_frequency', $customer->mailing_frequency) == 'monthly' ? 'selected' : '' }}>Monthly</option>
-                            <option value="quarterly" {{ old('mailing_frequency', $customer->mailing_frequency) == 'quarterly' ? 'selected' : '' }}>Quarterly</option>
-                            <option value="yearly" {{ old('mailing_frequency', $customer->mailing_frequency) == 'yearly' ? 'selected' : '' }}>Yearly</option>
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <x-area-select :value="old('region', $customer->region)" id="regionSelect" />
-                    </div>
-                </div>
-
-                <div class="alert alert-info mt-3">
-                    <i class="bi bi-info-circle"></i>
-                    <strong>Manage Sites:</strong>
-                    <a href="{{ route('sites.create', ['customer_id' => $customer->id]) }}" class="alert-link">Add new site</a>
-                    or
-                    <a href="{{ route('sites.index', ['customer_id' => $customer->id]) }}" class="alert-link">manage existing sites</a>
-                    for this customer.
-                </div>
-                </div>
-
-                <div class="btn-row">
-                    <a href="{{ route('customers.index') }}" class="btn btn-ef-outline">Cancel</a>
-                    <button type="submit" class="btn btn-ef-primary">Update Customer</button>
-                </div>
-            </form>
+<div class="container-fluid py-3 ce-wrap">
+    <div class="ce-hero d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="small text-uppercase fw-semibold opacity-75 mb-1" style="letter-spacing: 0.08em;">
+                <i class="bi bi-pencil-square text-warning me-1"></i>Edit Customer
+            </div>
+            <h3 class="fw-bold mb-1">{{ $customer->name }}</h3>
+            <p class="mb-0 small opacity-75">Update core customer details. Use Quick Add for sites, doors, contracts, or visits.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ route('quick-entry.create', ['customer_id' => $customer->id]) }}" class="btn btn-warning btn-sm fw-bold px-3 text-dark">
+                <i class="bi bi-plus-circle-fill me-1"></i>Quick Add
+            </a>
+            <a href="{{ route('customers.show', $customer) }}" class="btn btn-outline-light btn-sm fw-semibold px-3">
+                <i class="bi bi-arrow-left me-1"></i>Back
+            </a>
         </div>
     </div>
-    <script src="{{ asset('js/form-validation.js') }}"></script>
+
+    @if($errors->any())
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-3">
+            <ul class="mb-0 small">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    <form action="{{ route('customers.update', $customer) }}" method="POST" class="ce-card p-4">
+        @csrf
+        @method('PUT')
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Customer Name <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control" value="{{ old('name', $customer->name) }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Region (Ireland County)</label>
+                <select name="region" class="form-select">
+                    <option value="">-- Select Region --</option>
+                    @foreach($regions as $r)
+                        <option value="{{ $r->name }}" @selected(old('region', $customer->primaryRegion?->name ?? $customer->region) === $r->name)>
+                            {{ $r->name }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ old('phone', $customer->phone) }}" placeholder="e.g. +353 1 234 5678">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Email</label>
+                <input type="email" name="email" class="form-control" value="{{ old('email', $customer->email) }}" placeholder="e.g. office@company.ie">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label small fw-semibold">Address</label>
+                <input type="text" name="address" class="form-control" value="{{ old('address', $customer->address) }}" placeholder="Street address">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Category</label>
+                <select name="category" class="form-select">
+                    @foreach(\App\Models\Customer::CATEGORIES as $val => $label)
+                        <option value="{{ $val }}" @selected(old('category', $customer->category) === $val)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select">
+                    @foreach(\App\Models\Customer::STATUSES as $val => $label)
+                        <option value="{{ $val }}" @selected(old('status', $customer->status) === $val)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                <a href="{{ route('customers.index') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                <button type="submit" class="btn btn-dark px-4 fw-bold">
+                    <i class="bi bi-check2-circle me-1"></i>Save Changes
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
 </x-app-layout>

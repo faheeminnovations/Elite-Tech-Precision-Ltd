@@ -14,6 +14,11 @@ use App\Http\Controllers\EngineerActivityController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\CustomerSiteController;
 use App\Http\Controllers\DoorController;
+use App\Http\Controllers\RegionController;
+use App\Http\Controllers\QuickEntryController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\ReminderPortalController;
+use App\Http\Controllers\Api\HierarchyApiController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 
@@ -25,18 +30,40 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Secure Signed URL Customer Reminder Portal (NOT publicly browsable — cryptographically signed only)
+Route::middleware('signed')->prefix('portal')->name('portal.')->group(function () {
+    Route::get('/reminder/{contract}', [ReminderPortalController::class, 'show'])->name('reminder.show');
+    Route::post('/reminder/{contract}/respond', [ReminderPortalController::class, 'respond'])->name('reminder.respond');
+});
+
 // Auth routes are now handled in routes/auth.php
 
 Route::middleware(['auth', 'role:admin|engineer'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Unified All-in-One Quick Entry & Schedule & Reminders
+    Route::get('/quick-entry', [QuickEntryController::class, 'create'])->name('quick-entry.create');
+    Route::post('/quick-entry', [QuickEntryController::class, 'store'])->name('quick-entry.store');
+    Route::post('/quick-entry/region', [QuickEntryController::class, 'storeRegion'])->name('quick-entry.region.store');
+    Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule.index');
+    Route::post('/schedule/contracts/{contract}/toggle-status', [ScheduleController::class, 'toggleContractStatus'])->name('schedule.contract.toggle');
+
     Route::resource('customers', CustomerController::class);
+    Route::get('/customers/{customer}/sites/{site}', [CustomerSiteController::class, 'show'])->name('customers.sites.show');
     Route::post('/customers/quick-create', [CustomerController::class, 'quickCreate'])->name('customers.quick-create');
     Route::resource('sites', CustomerSiteController::class);
     Route::resource('doors', DoorController::class);
     Route::resource('contracts', ContractController::class);
     Route::resource('services', ServiceController::class);
     Route::resource('responses', ResponseController::class);
+
+    // Cascading Hierarchy JSON API (auth protected)
+    Route::prefix('api')->name('api.')->group(function () {
+        Route::get('/regions/{region}/customers', [HierarchyApiController::class, 'customersByRegion'])->name('regions.customers');
+        Route::get('/customers/{customer}/sites', [HierarchyApiController::class, 'sitesByCustomer'])->name('customers.sites');
+        Route::get('/sites/{site}/doors', [HierarchyApiController::class, 'doorsBySite'])->name('sites.doors');
+        Route::get('/sites/{site}/contracts', [HierarchyApiController::class, 'contractsBySite'])->name('sites.contracts');
+    });
 
     Route::get('/search', [SearchController::class, 'index'])->name('search');
 
@@ -68,6 +95,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::resource('users', UserController::class);
     Route::post('/users/quick-create', [UserController::class, 'quickCreate'])->name('users.quick-create');
+    Route::resource('regions', RegionController::class)->except(['create', 'show', 'edit']);
 
     Route::get('/admin/engineer-activity', [EngineerActivityController::class, 'index'])
         ->name('admin.engineer-activity');

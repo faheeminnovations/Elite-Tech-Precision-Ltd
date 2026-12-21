@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>EliteFlow — {{ config('app.name', 'Elite Tech Precision Ltd') }}</title>
+    <title>PMP APP — {{ config('app.name', 'Elite Tech Precision Ltd') }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
@@ -260,22 +260,22 @@
         .empty-note i{font-size:28px;color:var(--line);}
 
         /* SweetAlert Custom Styling */
-        .swal2-eliteflow .swal2-popup {
+        .swal2-PMP APP .swal2-popup {
             border-radius: 12px;
             border: 1px solid var(--line);
             box-shadow: 0 10px 30px rgba(11,37,69,.15);
         }
-        .swal2-eliteflow .swal2-title {
+        .swal2-PMP APP .swal2-title {
             font-family: var(--disp);
             font-size: 22px;
             font-weight: 600;
             color: var(--navy);
         }
-        .swal2-eliteflow .swal2-html-container {
+        .swal2-PMP APP .swal2-html-container {
             font-size: 14px;
             color: var(--ink);
         }
-        .swal2-eliteflow .swal2-confirm {
+        .swal2-PMP APP .swal2-confirm {
             background: var(--orange);
             border: none;
             color: #1a1300;
@@ -284,10 +284,10 @@
             padding: 10px 18px;
             border-radius: 8px;
         }
-        .swal2-eliteflow .swal2-confirm:hover {
+        .swal2-PMP APP .swal2-confirm:hover {
             background: #ff5b1f;
         }
-        .swal2-eliteflow .swal2-cancel {
+        .swal2-PMP APP .swal2-cancel {
             background: #fff;
             border: 1px solid var(--line);
             color: var(--steel);
@@ -296,11 +296,11 @@
             padding: 10px 16px;
             border-radius: 8px;
         }
-        .swal2-eliteflow .swal2-cancel:hover {
+        .swal2-PMP APP .swal2-cancel:hover {
             background: var(--paper);
         }
 
-        /* Select2 Custom Styling for EliteFlow */
+        /* Select2 Custom Styling for PMP APP */
         .select2-container--bootstrap-5 .select2-selection {
             border: 1px solid var(--line);
             border-radius: 8px;
@@ -361,7 +361,7 @@
         <div class="brand">
             <div class="brand-mark">ET</div>
             <div class="brand-text">
-                <div class="top">EliteFlow</div>
+                <div class="top">PMP APP</div>
                 <div class="sub">Elite Tech Precision</div>
             </div>
         </div>
@@ -369,7 +369,7 @@
             @include('layouts.navigation')
         </div>
         <div class="sidebar-foot">
-            EliteFlow v0.1
+            PMP APP v0.1
         </div>
     </div>
 
@@ -445,7 +445,7 @@
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" style="padding:20px;">
-                <p style="margin:0;">Are you sure you want to sign out of EliteFlow?</p>
+                <p style="margin:0;">Are you sure you want to sign out of PMP APP?</p>
             </div>
             <div class="modal-footer" style="border:0;padding:0 20px 16px;">
                 <button type="button" class="btn btn-ef-outline" data-bs-dismiss="modal">Cancel</button>
@@ -483,7 +483,7 @@
         if (typeof Swal !== 'undefined' && Swal !== null) {
             Swal.defaults = Swal.defaults || {};
             Swal.defaults.customClass = {
-                popup: 'swal2-eliteflow',
+                popup: 'swal2-PMP APP',
                 confirmButton: 'btn btn-ef-primary',
                 cancelButton: 'btn btn-ef-outline'
             };
@@ -517,14 +517,13 @@
         }
     });
 
-    // Initialize Select2 for all dropdowns
+    // Initialize Select2 for all form and workspace dropdowns
     $(document).ready(function() {
         if (typeof $.fn.select2 !== 'undefined') {
-            // Only initialize Select2 on form dropdowns, not filter dropdowns
-            $('select[name="customer_name"], select[name="area"], select[name="region"], select[name="category"], select[name="engineer_id"], select[name="engineer"], select[name="status"], select[name="service_type"], select[name="frequency"], select[name="response"]').not('.select2-hidden-accessible').each(function() {
-                if (!$(this).hasClass('select2-hidden-accessible') && !$(this).closest('.filter-bar').length) {
+            $('select').not('.select2-hidden-accessible, .no-select2').each(function() {
+                if (!$(this).closest('.filter-bar').length) {
                     $(this).select2({
-                        placeholder: 'Select option',
+                        placeholder: $(this).find('option:first').text() || 'Select option',
                         allowClear: true,
                         width: '100%',
                         theme: 'bootstrap-5',

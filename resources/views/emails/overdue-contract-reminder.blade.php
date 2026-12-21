@@ -101,10 +101,10 @@
             
             <p><strong>Alert sent:</strong> {{ now()->format('Y-m-d H:i:s') }}</p>
             
-            <a href="{{ route('contracts.show', $contract->id) }}" class="button">View Contract in EliteFlow</a>
+            <a href="{{ route('contracts.show', $contract->id) }}" class="button">View Contract in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated alert from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated alert from PMP APP - Elite Tech Precision Ltd</p>
             <p>Please do not reply to this email.</p>
         </div>
     </div>

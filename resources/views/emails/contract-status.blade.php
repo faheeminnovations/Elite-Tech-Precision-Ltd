@@ -82,7 +82,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>EliteFlow Contract Update</h1>
+            <h1>PMP APP Contract Update</h1>
         </div>
         <div class="content">
             <h2>Contract Status Changed</h2>
@@ -109,15 +109,15 @@
             </div>
             
             @if(isset($isAdmin) && $isAdmin)
-                <p>This contract status change was performed in the EliteFlow system. This notification is for administrative purposes.</p>
+                <p>This contract status change was performed in the PMP APP system. This notification is for administrative purposes.</p>
             @else
-                <p>This contract status change was performed in the EliteFlow system. If you did not authorize this change, please contact your administrator immediately.</p>
+                <p>This contract status change was performed in the PMP APP system. If you did not authorize this change, please contact your administrator immediately.</p>
             @endif
             
-            <a href="{{ route('contracts.show', $contract->id) }}" class="button">View Contract in EliteFlow</a>
+            <a href="{{ route('contracts.show', $contract->id) }}" class="button">View Contract in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated notification from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated notification from PMP APP - Elite Tech Precision Ltd</p>
             <p>Please do not reply to this email.</p>
         </div>
     </div>

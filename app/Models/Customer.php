@@ -6,10 +6,11 @@ use App\Models\Concerns\HasListingFilters;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Customer extends Model
 {
-    use HasFactory, HasListingFilters;
+    use HasFactory, HasListingFilters, SoftDeletes;
 
     public const CATEGORIES = [
         'chain' => 'Chain Customer',
@@ -76,6 +77,7 @@ class Customer extends Model
         'status',
         'category',
         'region',
+        'primary_region_id',
         'sites',
         'mailing_frequency',
         'last_email_sent',
@@ -89,6 +91,11 @@ class Customer extends Model
         'next_email_due' => 'date',
     ];
 
+    public function primaryRegion()
+    {
+        return $this->belongsTo(Region::class, 'primary_region_id');
+    }
+
     public function customerSites()
     {
         return $this->hasMany(CustomerSite::class);
@@ -101,12 +108,29 @@ class Customer extends Model
 
     public function contracts()
     {
-        return $this->hasMany(Contract::class, 'customer_name', 'name');
+        return $this->hasMany(Contract::class);
     }
 
     public function services()
     {
-        return $this->hasMany(Service::class, 'customer_name', 'name');
+        return $this->hasMany(Service::class);
+    }
+
+    public function responses()
+    {
+        return $this->hasMany(Response::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Customer $customer) {
+            if ($customer->primary_region_id && (empty($customer->region) || $customer->isDirty('primary_region_id'))) {
+                $region = Region::find($customer->primary_region_id);
+                if ($region) {
+                    $customer->region = $region->name;
+                }
+            }
+        });
     }
 
     public function scopeFilter(Builder $query, array $filters): Builder

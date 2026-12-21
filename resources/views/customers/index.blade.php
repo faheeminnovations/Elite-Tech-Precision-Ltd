@@ -43,9 +43,12 @@
     <div class="section-head" style="margin-bottom:24px;">
         <div>
             <h2>Customer Directory</h2>
-            <div class="section-sub">Business directory with regions and service locations</div>
+            <div class="section-sub">Business directory with all 26 Ireland regions, sites, doors, and service history</div>
         </div>
-        <a href="{{ route('customers.create') }}" class="btn btn-ef-primary"><i class="bi bi-plus-lg"></i> Add Customer</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('quick-entry.create') }}" class="btn btn-ef-primary"><i class="bi bi-lightning-charge-fill"></i> Quick Entry</a>
+            <a href="{{ route('customers.create') }}" class="btn btn-ef-outline"><i class="bi bi-plus-lg"></i> Add Customer</a>
+        </div>
     </div>
 
     <div class="card p-3">
@@ -99,9 +102,21 @@
                                         <span class="tag {{ $cat === 'chain' ? 'tag-completed' : 'tag-upcoming' }}" style="font-size:10px;padding:2px 6px;"><span>{{ $categories[$cat] ?? ucfirst($cat) }}</span></span>
                                     </div>
                                 </td>
-                                <td class="cell-sub">{{ $customer->region ?? '—' }}</td>
+                                <td class="cell-sub">{{ $customer->primaryRegion?->name ?? $customer->region ?? '—' }}</td>
                                 <td class="cell-sub">
-                                    @if($customer->sites && is_array($customer->sites) && count($customer->sites) > 0)
+                                    @php
+                                        $relSites = $customer->customerSites ?? collect();
+                                    @endphp
+                                    @if($relSites->isNotEmpty())
+                                        <div style="font-size:12px;">
+                                            @foreach($relSites->take(3) as $s)
+                                                <span class="badge bg-light text-dark border me-1 mb-1">{{ $s->site_name }}</span>
+                                            @endforeach
+                                            @if($relSites->count() > 3)
+                                                <span class="badge bg-secondary-subtle text-secondary">+{{ $relSites->count() - 3 }} more</span>
+                                            @endif
+                                        </div>
+                                    @elseif($customer->sites && is_array($customer->sites) && count($customer->sites) > 0)
                                         <div style="font-size:12px;">{{ implode(', ', $customer->sites) }}</div>
                                     @else
                                         —
@@ -123,12 +138,19 @@
                                     <span class="tag {{ $cls }}"><span>{{ $label }}</span></span>
                                 </td>
                                 <td class="cell-sub">
-                                    <div style="font-size:12px;">{{ $customer->email ?? '—' }}</div>
-                                    <div style="font-size:11px;color:var(--ink-soft);">{{ $customer->phone ?? '' }}</div>
+                                    @php
+                                        $firstSite = ($customer->customerSites ?? collect())->first();
+                                        $contactEmail = $customer->email ?: $firstSite?->email;
+                                        $contactPhone = $customer->phone ?: $firstSite?->contact_number;
+                                    @endphp
+                                    <div style="font-size:12px;">{{ $contactEmail ?: '—' }}</div>
+                                    <div style="font-size:11px;color:var(--ink-soft);">{{ $contactPhone ?: '' }}</div>
                                 </td>
                                 <td>
                                     <div class="crud-actions">
+                                        <a class="btn btn-view" href="{{ route('customers.show', $customer) }}" title="View Workspace"><i class="bi bi-eye"></i></a>
                                         <a class="btn btn-edit" href="{{ route('customers.edit', $customer) }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                                        <a href="{{ route('quick-entry.create', ['customer_id' => $customer->id]) }}" class="btn" style="background:#FFF3CD;color:#997404;" title="Quick Add (Site / Door / Contract / Visit / Response)"><i class="bi bi-plus-lg"></i></a>
                                         <button class="btn btn-delete" onclick="deleteCustomer('{{ route('customers.destroy', $customer) }}', '{{ $customer->name }}')" title="Delete"><i class="bi bi-trash"></i></button>
                                     </div>
                                 </td>

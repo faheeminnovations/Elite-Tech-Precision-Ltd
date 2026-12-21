@@ -83,11 +83,11 @@
             @if($recipientType === 'customer')
                 <h2>Your Profile Has Been Updated</h2>
                 <p>Dear {{ $customer->name }},</p>
-                <p>Your profile in EliteFlow has been updated.</p>
+                <p>Your profile in PMP APP has been updated.</p>
                 <div class="update-badge">PROFILE UPDATED</div>
             @else
                 <h2>Customer Updated</h2>
-                <p>Customer profile has been updated in the EliteFlow system.</p>
+                <p>Customer profile has been updated in the PMP APP system.</p>
                 <div class="update-badge">CUSTOMER UPDATED</div>
             @endif
             
@@ -126,10 +126,10 @@
             
             <p><strong>Updated at:</strong> {{ now()->format('Y-m-d H:i:s') }}</p>
             
-            <a href="{{ config('app.url') }}" class="button">View in EliteFlow</a>
+            <a href="{{ config('app.url') }}" class="button">View in PMP APP</a>
         </div>
         <div class="footer">
-            <p>This is an automated notification from EliteFlow - Elite Tech Precision Ltd</p>
+            <p>This is an automated notification from PMP APP - Elite Tech Precision Ltd</p>
             <p>For questions, contact support@devfaheem.com</p>
         </div>
     </div>

@@ -28,6 +28,11 @@ Schedule::command('emails:send-engineer-reminders')
     ->dailyAt('07:00')
     ->description('Send engineer task reminder emails');
 
+// Schedule unified Elite Flow reminders to run daily at 08:00 AM
+Schedule::command('eliteflow:send-reminders')
+    ->dailyAt('08:00')
+    ->description('Send unified automated PPM, contract expiry, overdue, service due, and response pending reminders');
+
 // Schedule contract and service mailing notifications to run every minute
 Schedule::command('mailing:dispatch')
     ->everyMinute()
