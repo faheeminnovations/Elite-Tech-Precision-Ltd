@@ -520,8 +520,8 @@
     // Initialize Select2 for all form and workspace dropdowns
     $(document).ready(function() {
         if (typeof $.fn.select2 !== 'undefined') {
-            $('select').not('.select2-hidden-accessible, .no-select2').each(function() {
-                if (!$(this).closest('.filter-bar').length) {
+            $('select').not('.select2-hidden-accessible, .no-select2, .swal2-select').each(function() {
+                if (!$(this).closest('.filter-bar, .swal2-container').length) {
                     $(this).select2({
                         placeholder: $(this).find('option:first').text() || 'Select option',
                         allowClear: true,

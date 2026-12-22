@@ -22,6 +22,7 @@ return new class extends Migration
             $table->text('error_message')->nullable();
             $table->integer('retry_count')->default(0);
             $table->timestamp('scheduled_for')->nullable();
+            $table->timestamp('scheduled_at')->nullable();
             $table->timestamps();
             
             $table->index(['notifiable_type', 'notifiable_id']);

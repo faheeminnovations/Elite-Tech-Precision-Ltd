@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use App\Models\Customer;
 use App\Models\CustomerSite;
@@ -14,8 +15,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Ensure deleted_at exists on customers for SoftDeletes
+        if (! Schema::hasColumn('customers', 'deleted_at')) {
+            Schema::table('customers', function (Blueprint $table) {
+                $table->softDeletes();
+            });
+        }
+
         // Migrate existing comma-separated sites to individual CustomerSite records
-        $customers = Customer::all();
+        $customers = DB::table('customers')->get();
 
         foreach ($customers as $customer) {
             // Skip if customer has no sites
