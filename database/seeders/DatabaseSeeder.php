@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Models\EmailNotificationSetting;
 use App\Models\Customer;
+use App\Models\Region;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
 
@@ -28,11 +29,29 @@ class DatabaseSeeder extends Seeder
         );
         $admin->syncRoles('admin');
 
-        // Disabled by default so db:seed only creates the Admin login.
+        // Seed Ireland counties/regions
+        $this->seedIrelandRegions();
+
+        // Disabled by default so db:seed only creates the Admin login and Ireland regions.
         // Uncomment below if you want to seed Engineer, Email Settings, or sample Customers later.
         // $this->seedEngineer();
         // $this->seedEmailNotificationSettings();
         // $this->seedCustomers();
+    }
+
+    private function seedIrelandRegions(): void
+    {
+        $counties = [
+            'Carlow', 'Cavan', 'Clare', 'Cork', 'Donegal', 'Dublin',
+            'Galway', 'Kerry', 'Kildare', 'Kilkenny', 'Laois', 'Leitrim',
+            'Limerick', 'Longford', 'Louth', 'Mayo', 'Meath', 'Monaghan',
+            'Offaly', 'Roscommon', 'Sligo', 'Tipperary', 'Waterford',
+            'Westmeath', 'Wexford', 'Wicklow',
+        ];
+
+        foreach ($counties as $county) {
+            Region::firstOrCreate(['name' => $county]);
+        }
     }
 
     private function seedCustomers(): void
