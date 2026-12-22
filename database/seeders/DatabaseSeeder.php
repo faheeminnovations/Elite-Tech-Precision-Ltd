@@ -28,22 +28,11 @@ class DatabaseSeeder extends Seeder
         );
         $admin->syncRoles('admin');
 
-        // Engineer user
-        $engineer = User::firstOrCreate(
-            ['email' => 'engineer@elitetechprecision.it'],
-            [
-                'name' => 'Engineer User',
-                'password' => bcrypt('engineer123'),
-                'status' => 'active',
-            ]
-        );
-        $engineer->syncRoles('engineer');
-
-        // Email notification settings
-        $this->seedEmailNotificationSettings();
-        
-        // Seed sample customers with regions and sites
-        $this->seedCustomers();
+        // Disabled by default so db:seed only creates the Admin login.
+        // Uncomment below if you want to seed Engineer, Email Settings, or sample Customers later.
+        // $this->seedEngineer();
+        // $this->seedEmailNotificationSettings();
+        // $this->seedCustomers();
     }
 
     private function seedCustomers(): void
