@@ -111,7 +111,7 @@ class SendMailingNotificationJob implements ShouldQueue
             'status' => $status,
             'error_message' => $errorMessage,
             'sent_at' => $status === 'sent' ? Carbon::now() : null,
-            'scheduled_at' => $this->notifiable->next_email_due,
+            'scheduled_for' => $this->notifiable->next_email_due,
         ]);
     }
 }

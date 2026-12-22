@@ -347,9 +347,9 @@ class QuickEntryController extends Controller
             $log = NotificationLog::create([
                 'notifiable_type' => get_class($notifiable),
                 'notifiable_id' => $notifiable->id,
-                'recipient_email' => $to,
+                'recipient_email' => $to, 'subject' => "[PMP APP] {$badge} — {$title}",
                 'status' => NotificationLog::STATUS_PENDING,
-                'scheduled_at' => now(),
+                'scheduled_for' => now(),
             ]);
 
             try {

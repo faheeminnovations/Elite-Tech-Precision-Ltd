@@ -66,7 +66,7 @@ class SendEliteFlowReminders extends Command
                     'notifiable_id' => $contract->id,
                     'recipient_email' => $recipient,
                     'status' => NotificationLog::STATUS_PENDING,
-                    'scheduled_at' => now(),
+                    'scheduled_for' => now(),
                 ]);
 
                 try {
@@ -217,7 +217,7 @@ class SendEliteFlowReminders extends Command
                     'notifiable_id' => $resp->id,
                     'recipient_email' => $recipient,
                     'status' => NotificationLog::STATUS_PENDING,
-                    'scheduled_at' => now(),
+                    'scheduled_for' => now(),
                 ]);
                 try {
                     Mail::to($recipient)->send(new ResponsePendingReminderMail($resp));
@@ -243,7 +243,7 @@ class SendEliteFlowReminders extends Command
             'notifiable_id' => $model->id,
             'recipient_email' => $recipient,
             'status' => NotificationLog::STATUS_PENDING,
-            'scheduled_at' => now(),
+            'scheduled_for' => now(),
         ]);
 
         try {
