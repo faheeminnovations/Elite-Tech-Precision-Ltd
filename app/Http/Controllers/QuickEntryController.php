@@ -53,7 +53,7 @@ class QuickEntryController extends Controller
             'customer_id' => ['nullable', 'exists:customers,id'],
             'new_customer_name' => ['nullable', 'string', 'max:255'],
             'new_customer_phone' => ['nullable', 'string', 'max:100'],
-            'new_customer_email' => ['nullable', 'email', 'max:255'],
+            'new_customer_email' => ['nullable', 'email', 'max:255', \Illuminate\Validation\Rule::when($request->filled('new_customer_name'), 'unique:customers,email')],
             'site_id' => ['nullable', 'exists:customer_sites,id'],
             'new_site_name' => ['nullable', 'string', 'max:255'],
             'new_site_area' => ['nullable', 'string', 'max:150'],
