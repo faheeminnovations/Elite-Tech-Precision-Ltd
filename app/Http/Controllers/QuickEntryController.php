@@ -352,14 +352,16 @@ class QuickEntryController extends Controller
                 'scheduled_for' => now(),
             ]);
 
-            try {
-                Mail::send('emails.reminder-preview', compact('badge', 'title', 'intro', 'details'), function ($message) use ($to, $badge, $title) {
-                    $message->to($to)->subject("[PMP APP] {$badge} — {$title}");
-                });
-                $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
-            } catch (\Throwable $e) {
-                $log->update(['status' => NotificationLog::STATUS_FAILED, 'error_message' => $e->getMessage()]);
-            }
+            dispatch(function () use ($log, $to, $badge, $title, $intro, $details) {
+                try {
+                    Mail::send('emails.reminder-preview', compact('badge', 'title', 'intro', 'details'), function ($message) use ($to, $badge, $title) {
+                        $message->to($to)->subject("[PMP APP] {$badge} — {$title}");
+                    });
+                    $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
+                } catch (\Throwable $e) {
+                    $log->update(['status' => NotificationLog::STATUS_FAILED, 'error_message' => $e->getMessage()]);
+                }
+            })->afterResponse();
         }
     }
 }
