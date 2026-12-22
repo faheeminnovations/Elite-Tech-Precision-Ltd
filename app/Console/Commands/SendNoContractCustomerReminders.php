@@ -57,7 +57,7 @@ class SendNoContractCustomerReminders extends Command
             // Send test email
             Mail::raw("No-Contract Customer Reminder Test\n\nCustomers with no contract: {$customersWithoutContracts->count()}\nThese are potential sales follow-up candidates.\n\nTest completed at: " . now()->format('Y-m-d H:i:s'), function ($message) {
                 $message->to('support@devfaheem.com')
-                    ->subject('EliteFlow No-Contract Customer Test')
+                    ->subject('PPM App No-Contract Customer Test')
                     ->from(config('mail.from.address'), config('mail.from.name'));
             });
             

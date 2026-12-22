@@ -40,7 +40,7 @@ class ContractStatusMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: Contract Status Update - {$this->contract->job_ref}",
+            subject: "PPM App: Contract Status Update - {$this->contract->job_ref}",
         );
     }
 

@@ -40,7 +40,7 @@ class NoContractCustomerMail extends Mailable implements ShouldQueue
             : "No Contract Alert - {$this->customer->name}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 

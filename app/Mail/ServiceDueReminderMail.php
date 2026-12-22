@@ -34,7 +34,7 @@ class ServiceDueReminderMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: Service Due Reminder - {$this->service->job_ref}",
+            subject: "PPM App: Service Due Reminder - {$this->service->job_ref}",
         );
     }
 

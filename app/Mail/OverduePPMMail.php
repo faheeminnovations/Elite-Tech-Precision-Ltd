@@ -40,7 +40,7 @@ class OverduePPMMail extends Mailable implements ShouldQueue
             : "URGENT: Overdue PPM Action Required - {$this->contract->job_ref}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 

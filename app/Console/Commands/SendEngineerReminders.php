@@ -63,7 +63,7 @@ class SendEngineerReminders extends Command
             // Send test email
             Mail::raw("Engineer Reminder Test\n\nServices today: {$todayServices->count()}\nServices tomorrow: {$tomorrowServices->count()}\nServices this week: {$weekServices->count()}\n\nTest completed at: " . now()->format('Y-m-d H:i:s'), function ($message) {
                 $message->to('support@devfaheem.com')
-                    ->subject('EliteFlow Engineer Reminder Test')
+                    ->subject('PPM App Engineer Reminder Test')
                     ->from(config('mail.from.address'), config('mail.from.name'));
             });
             
@@ -146,7 +146,7 @@ class SendEngineerReminders extends Command
             foreach ($internalEmails as $email) {
                 Mail::raw("Engineer Task Summary\n\nTotal services today: {$todayServices->count()}\nTotal services tomorrow: {$tomorrowServices->count()}\nTotal services this week: {$weekServices->count()}\nEngineers notified: {$engineers->count()}\n\nSummary generated at: " . now()->format('Y-m-d H:i:s'), function ($message) use ($email) {
                     $message->to(trim($email))
-                        ->subject('EliteFlow Engineer Task Summary')
+                        ->subject('PPM App Engineer Task Summary')
                         ->from(config('mail.from.address'), config('mail.from.name'));
                 });
             }

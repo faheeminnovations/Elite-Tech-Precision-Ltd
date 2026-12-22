@@ -34,7 +34,7 @@ class ContractExpiryReminderMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: Contract Expiry Reminder - {$this->contract->job_ref}",
+            subject: "PPM App: Contract Expiry Reminder - {$this->contract->job_ref}",
         );
     }
 

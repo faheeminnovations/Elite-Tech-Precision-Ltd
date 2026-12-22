@@ -34,7 +34,7 @@ class OverdueContractReminderMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: OVERDUE Contract Alert - {$this->contract->job_ref}",
+            subject: "PPM App: OVERDUE Contract Alert - {$this->contract->job_ref}",
         );
     }
 

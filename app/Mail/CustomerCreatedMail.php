@@ -31,11 +31,11 @@ class CustomerCreatedMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $subject = $this->recipientType === 'customer' 
-            ? "Welcome to EliteFlow - {$this->customer->name}"
+            ? "Welcome to PPM App - {$this->customer->name}"
             : "New Customer Added - {$this->customer->name}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 

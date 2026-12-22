@@ -51,7 +51,7 @@ class SendCustomerResponseReminders extends Command
             // Send test email
             Mail::raw("Customer Response Reminder Test\n\nPending Responses: {$pendingResponses->count()}\nAccepted Responses: {$acceptedResponses->count()}\nDeclined Responses: {$declinedResponses->count()}\nTotal: {$totalResponses}\n\nTest completed at: " . now()->format('Y-m-d H:i:s'), function ($message) {
                 $message->to('support@devfaheem.com')
-                    ->subject('EliteFlow Customer Response Reminder Test')
+                    ->subject('PPM App Customer Response Reminder Test')
                     ->from(config('mail.from.address'), config('mail.from.name'));
             });
             

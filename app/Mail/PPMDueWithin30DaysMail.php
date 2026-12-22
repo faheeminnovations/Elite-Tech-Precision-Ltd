@@ -42,7 +42,7 @@ class PPMDueWithin30DaysMail extends Mailable implements ShouldQueue
             : "Upcoming PPM Schedule Reminder - {$this->contract->job_ref}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 

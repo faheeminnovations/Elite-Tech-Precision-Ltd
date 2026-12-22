@@ -42,7 +42,7 @@ class StatusUpdateMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: {$this->entityType} Status Update - {$this->entityName}",
+            subject: "PPM App: {$this->entityType} Status Update - {$this->entityName}",
         );
     }
 

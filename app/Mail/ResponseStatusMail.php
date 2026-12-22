@@ -40,7 +40,7 @@ class ResponseStatusMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: Response Status Update - {$this->response->job_ref}",
+            subject: "PPM App: Response Status Update - {$this->response->job_ref}",
         );
     }
 

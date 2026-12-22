@@ -37,7 +37,7 @@ class ContractCreatedMail extends Mailable implements ShouldQueue
             : "Contract Created - {$this->contract->job_ref}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 

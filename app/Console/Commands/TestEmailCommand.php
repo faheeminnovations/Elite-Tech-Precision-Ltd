@@ -36,9 +36,9 @@ class TestEmailCommand extends Command
 
         try {
             foreach ($emails as $recipient) {
-                Mail::raw('This is a test email from EliteFlow. Your email configuration is working correctly!', function ($message) use ($recipient) {
+                Mail::raw('This is a test email from PPM App. Your email configuration is working correctly!', function ($message) use ($recipient) {
                     $message->to(trim($recipient))
-                        ->subject('EliteFlow Email Test - ' . now()->format('Y-m-d H:i:s'))
+                        ->subject('PPM App Email Test - ' . now()->format('Y-m-d H:i:s'))
                         ->from(config('mail.from.address'), config('mail.from.name'));
                 });
             }
@@ -59,7 +59,7 @@ class TestEmailCommand extends Command
             $this->info('MAIL_PASSWORD=d8*wTI0ND');
             $this->info('MAIL_ENCRYPTION=null');
             $this->info('MAIL_FROM_ADDRESS=support@devfaheem.com');
-            $this->info('MAIL_FROM_NAME="EliteFlow - Elite Tech Precision Ltd"');
+            $this->info('MAIL_FROM_NAME="PPM App - Elite Tech Precision Ltd"');
             $this->info('INTERNAL_REMINDER_EMAIL=support@devfaheem.com');
 
             return 1;

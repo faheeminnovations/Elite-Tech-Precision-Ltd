@@ -56,7 +56,7 @@ class SendPPMReminders extends Command
             // Send test email
             Mail::raw("PPM Reminder Test\n\nOverdue PPMs: {$overdueContracts->count()}\nUpcoming PPMs: {$upcomingContracts->count()}\n\nTest completed at: " . now()->format('Y-m-d H:i:s'), function ($message) {
                 $message->to('support@devfaheem.com')
-                    ->subject('EliteFlow PPM Reminder Test')
+                    ->subject('PPM App PPM Reminder Test')
                     ->from(config('mail.from.address'), config('mail.from.name'));
             });
             

@@ -39,7 +39,7 @@ class ServiceCreatedMail extends Mailable implements ShouldQueue
             : "Service Created - {$this->service->job_ref}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 

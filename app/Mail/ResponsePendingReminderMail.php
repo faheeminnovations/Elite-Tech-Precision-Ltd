@@ -36,7 +36,7 @@ class ResponsePendingReminderMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "EliteFlow: Pending Customer Response - {$this->response->job_ref}",
+            subject: "PPM App: Pending Customer Response - {$this->response->job_ref}",
         );
     }
 

@@ -93,7 +93,7 @@ class SendTestReminders extends Command
             [
                 'badge' => 'Engineer Reminder',
                 'title' => 'Daily Engineer Job Assignment',
-                'intro' => 'You have upcoming scheduled door service tasks assigned in Elite Flow.',
+                'intro' => 'You have upcoming scheduled door service tasks assigned in PPM App.',
                 'details' => [
                     'Engineer' => 'Demo Engineer',
                     'Job Ref' => 'JOB-ENG-202',
@@ -121,7 +121,7 @@ class SendTestReminders extends Command
             try {
                 Mail::send('emails.reminder-preview', $item, function ($message) use ($to, $item) {
                     $message->to($to)
-                        ->subject("[Elite Flow Test] {$item['badge']} — {$item['title']}");
+                        ->subject("[PPM App Test] {$item['badge']} — {$item['title']}");
                 });
                 $this->line('  [OK] Sent #' . ($index + 1) . ": {$item['badge']}");
             } catch (\Throwable $e) {

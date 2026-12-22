@@ -40,7 +40,7 @@ class PPMReminderMail extends Mailable implements ShouldQueue
             : "Internal PPM Reminder: {$this->contract->job_ref}";
             
         return new Envelope(
-            subject: "EliteFlow: {$subject}",
+            subject: "PPM App: {$subject}",
         );
     }
 
