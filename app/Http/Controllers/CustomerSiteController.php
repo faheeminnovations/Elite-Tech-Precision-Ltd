@@ -91,9 +91,7 @@ class CustomerSiteController extends Controller
 
         CustomerSite::create($validated);
 
-        return redirect()
-            ->route('sites.index')
-            ->with('success', 'Site added successfully.');
+        return back()->with('success', 'Site added successfully.');
     }
 
     public function show(CustomerSite $site): View
@@ -145,17 +143,13 @@ class CustomerSiteController extends Controller
 
         $site->update($validated);
 
-        return redirect()
-            ->route('sites.index')
-            ->with('success', 'Site updated successfully.');
+        return back()->with('success', 'Site updated successfully.');
     }
 
     public function destroy(CustomerSite $site): RedirectResponse
     {
         $site->delete();
 
-        return redirect()
-            ->route('sites.index')
-            ->with('success', 'Site deleted successfully.');
+        return back()->with('success', 'Site deleted successfully.');
     }
 }

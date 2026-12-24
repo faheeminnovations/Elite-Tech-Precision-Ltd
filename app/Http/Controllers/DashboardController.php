@@ -2,42 +2,95 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Customer;
 use App\Models\Contract;
-use App\Models\Service;
+use App\Models\Customer;
+use App\Models\CustomerSite;
+use App\Models\Door;
+use App\Models\NotificationLog;
+use App\Models\Region;
 use App\Models\Response;
+use App\Models\Service;
 use App\Services\AreaScheduleService;
+use Carbon\Carbon;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     public function index(AreaScheduleService $scheduleService): View
     {
-        $upcomingPpms = Contract::where('status', 'upcoming')->count();
-        $overduePpms = Contract::where('status', 'overdue')->count();
-        $expiringContracts = Contract::where('status', 'expiring')->count();
-        $noContract = Customer::where('status', 'nocontract')->count();
+        $today = Carbon::today();
+        $in30Days = $today->copy()->addDays(30);
+
+        $liveContracts = Contract::whereHas('customer')->whereNotIn('status', ['cancelled', 'expired']);
+        $liveServices = Service::whereHas('customer');
+        $liveResponses = Response::whereHas('customer');
 
         $totalCustomers = Customer::count();
-        $totalContracts = Contract::count();
-        $totalServices = Service::count();
+        $totalSites = CustomerSite::whereHas('customer')->count();
+        $totalDoors = Door::whereHas('customerSite.customer')->count();
+        $totalContracts = (clone $liveContracts)->count();
+        $totalServices = (clone $liveServices)->count();
 
-        $pipelineScheduled = Contract::count();
-        $pipelineReminderSent = Contract::whereIn('status', ['upcoming', 'overdue', 'expiring'])->count();
-        $pipelineAccepted = Response::where('response', 'accepted')->count();
-        $pipelineOverdue = Contract::where('status', 'overdue')->count();
-        $pipelineCompletedYtd = Service::where('status', 'completed')->count();
+        $overduePpms = (clone $liveContracts)
+            ->whereNotNull('next_ppm_due')
+            ->whereDate('next_ppm_due', '<', $today)
+            ->count();
 
-        $upcomingContracts = Contract::whereIn('status', ['upcoming', 'overdue'])
+        $upcomingPpms = (clone $liveContracts)
+            ->whereNotNull('next_ppm_due')
+            ->whereDate('next_ppm_due', '>=', $today)
+            ->whereDate('next_ppm_due', '<=', $in30Days)
+            ->count();
+
+        $expiringContracts = (clone $liveContracts)
+            ->whereNotNull('expiry_date')
+            ->whereDate('expiry_date', '>=', $today)
+            ->whereDate('expiry_date', '<=', $in30Days)
+            ->count();
+
+        $noContract = Customer::whereDoesntHave('contracts')->count();
+
+        $pipelineScheduled = $totalContracts;
+        $pipelineReminderSent = NotificationLog::where('status', NotificationLog::STATUS_SENT)->count();
+        $pipelineAccepted = (clone $liveResponses)->whereIn('response', ['accepted', 'approved'])->count();
+        $pipelineOverdue = $overduePpms;
+        $pipelineCompletedYtd = (clone $liveServices)->where('status', 'completed')->count();
+
+        $upcomingContracts = Contract::with(['customer', 'site', 'region'])
+            ->whereHas('customer')
+            ->whereNotIn('status', ['cancelled', 'expired'])
+            ->whereNotNull('next_ppm_due')
             ->orderBy('next_ppm_due')
+            ->limit(6)
+            ->get();
+
+        $recentResponses = Response::with(['customer', 'site'])
+            ->whereHas('customer')
+            ->latest()
             ->limit(5)
             ->get();
 
-        $recentResponses = Response::latest()->limit(4)->get();
+        $recentServices = Service::with(['customer', 'site', 'engineer'])
+            ->whereHas('customer')
+            ->latest('visit_date')
+            ->limit(5)
+            ->get();
 
-        $reminderInternal = 18;
-        $reminderCustomer = 18;
-        $reminderResponded = Response::where('response', '!=', 'awaiting')->count();
+        $reminderSent = $pipelineReminderSent;
+        $reminderPending = NotificationLog::where('status', NotificationLog::STATUS_PENDING)->count();
+        $reminderResponded = (clone $liveResponses)->where('response', '!=', 'awaiting')->count();
+
+        // Top Regions chart data
+        $regionStats = Region::withCount([
+            'customerSites as sites_count' => fn ($q) => $q->whereHas('customer'),
+            'contracts as contracts_count' => fn ($q) => $q->whereHas('customer')->whereNotIn('status', ['cancelled', 'expired']),
+        ])
+            ->having('sites_count', '>', 0)
+            ->orHaving('contracts_count', '>', 0)
+            ->orderByDesc('contracts_count')
+            ->orderByDesc('sites_count')
+            ->limit(8)
+            ->get();
 
         $areaSchedule = $scheduleService->upcomingSchedule(3);
         $areaSummary = $areaSchedule->groupBy('area')->map(fn ($items, $area) => [
@@ -54,6 +107,8 @@ class DashboardController extends Controller
             'expiringContracts',
             'noContract',
             'totalCustomers',
+            'totalSites',
+            'totalDoors',
             'totalContracts',
             'totalServices',
             'pipelineScheduled',
@@ -63,9 +118,11 @@ class DashboardController extends Controller
             'pipelineCompletedYtd',
             'upcomingContracts',
             'recentResponses',
-            'reminderInternal',
-            'reminderCustomer',
+            'recentServices',
+            'reminderSent',
+            'reminderPending',
             'reminderResponded',
+            'regionStats',
             'areaSchedule',
             'areaSummary',
             'chainCustomers',

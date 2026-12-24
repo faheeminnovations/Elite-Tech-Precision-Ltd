@@ -65,6 +65,7 @@ class CustomerController extends Controller
                 ['name' => $validated['region']],
                 ['name' => $validated['region']]
             );
+            $validated['primary_region_id'] = $region->id;
         }
 
         // Auto-calculate next_email_due if mailing_frequency set and next_email_due not provided
@@ -177,6 +178,7 @@ class CustomerController extends Controller
                 ['name' => $validated['region']],
                 ['name' => $validated['region']]
             );
+            $validated['primary_region_id'] = $region->id;
         }
 
         // Auto-calculate next_email_due if mailing_frequency changed and next_email_due not provided

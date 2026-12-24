@@ -23,9 +23,9 @@ class CustomerRequest extends FormRequest
         // Email validation with unique constraint
         $emailRule = ['nullable', 'email', 'max:255'];
         if ($customerId) {
-            $emailRule[] = 'unique:customers,email,' . $customerId;
+            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->ignore($customerId)->whereNull('deleted_at');
         } else {
-            $emailRule[] = 'unique:customers,email';
+            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->whereNull('deleted_at');
         }
 
         // Job Ref validation with unique constraint

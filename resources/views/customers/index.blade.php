@@ -47,7 +47,7 @@
         </div>
         <div class="d-flex gap-2">
             <a href="{{ route('quick-entry.create') }}" class="btn btn-ef-primary"><i class="bi bi-lightning-charge-fill"></i> Quick Entry</a>
-            <a href="{{ route('customers.create') }}" class="btn btn-ef-outline"><i class="bi bi-plus-lg"></i> Add Customer</a>
+            <a href="{{ route('quick-entry.create') }}" class="btn btn-ef-outline"><i class="bi bi-plus-lg"></i> Add Customer</a>
         </div>
     </div>
 

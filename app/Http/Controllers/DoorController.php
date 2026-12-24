@@ -89,9 +89,7 @@ class DoorController extends Controller
 
         Door::create($validated);
 
-        return redirect()
-            ->route('doors.index')
-            ->with('success', 'Door added successfully.');
+        return back()->with('success', 'Door added successfully.');
     }
 
     public function show(Door $door): View
@@ -136,26 +134,17 @@ class DoorController extends Controller
 
         $door->update($validated);
 
-        return redirect()
-            ->route('doors.index')
-            ->with('success', 'Door updated successfully.');
+        return back()->with('success', 'Door updated successfully.');
     }
 
     public function destroy(Door $door): RedirectResponse
     {
-        // Check if door has dependent records
-        if ($door->contracts()->count() > 0) {
-            return back()->with('error', 'Cannot delete door because it has contracts associated with it.');
-        }
-
-        if ($door->services()->count() > 0) {
-            return back()->with('error', 'Cannot delete door because it has services associated with it.');
-        }
+        // Detach linked contracts (pivot) and unlink services before deleting
+        $door->contracts()->detach();
+        $door->services()->update(['door_id' => null]);
 
         $door->delete();
 
-        return redirect()
-            ->route('doors.index')
-            ->with('success', 'Door deleted successfully.');
+        return back()->with('success', 'Door deleted successfully.');
     }
 }

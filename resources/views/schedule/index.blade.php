@@ -221,6 +221,11 @@
                                             {{ $contract->status === 'active' ? 'Set Inactive' : 'Set Active' }}
                                         </button>
                                     </form>
+                                    <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-2"
+                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ $contract->mailing_enabled ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))"
+                                        title="Edit PPM & Reminder Schedule">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </button>
                                     <button type="button" class="btn btn-outline-dark btn-sm rounded-pill px-2"
                                         data-bs-toggle="modal" data-bs-target="#emailPreviewModal"
                                         data-ref="{{ $contract->contract_ref }}"
@@ -318,6 +323,66 @@
     </div>
 </div>
 
+<!-- Edit Schedule & Reminder Modal -->
+<div class="modal fade" id="scheduleEditModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="scheduleEditForm" method="POST" class="modal-content border-0 shadow-lg" style="border-radius:14px;">
+            @csrf
+            @method('PUT')
+            <div class="modal-header bg-dark text-white border-0">
+                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Edit Schedule — <span id="seRef"></span></h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">PPM Frequency</label>
+                    <select name="frequency" id="seFreq" class="form-select form-select-sm no-select2">
+                        <option value="3 Monthly">3 Monthly</option>
+                        <option value="6 Monthly">6 Monthly</option>
+                        <option value="Annual">Annual</option>
+                        <option value="Custom Date">Custom Date</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Next PPM Due (Calendar)</label>
+                    <input type="date" name="next_ppm_due" id="seDue" class="form-control form-control-sm">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Reminder Frequency</label>
+                    <select name="mailing_frequency" id="seMailingFreq" class="form-select form-select-sm no-select2">
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="yearly">Yearly</option>
+                        <option value="custom">Custom Date</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="status" id="seStatus" class="form-select form-select-sm no-select2">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="mailing_enabled" value="1" id="seMailingEnabled">
+                        <label class="form-check-label small fw-semibold" for="seMailingEnabled">Enable Automated Reminders</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 bg-light">
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm fw-bold">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Email Format Preview Modal -->
 <div class="modal fade" id="emailPreviewModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -365,5 +430,17 @@ document.getElementById('emailPreviewModal')?.addEventListener('show.bs.modal', 
     document.getElementById('epFreq').textContent = btn.getAttribute('data-freq') || '—';
     document.getElementById('epDue').textContent = btn.getAttribute('data-due') || '—';
 });
+</script>
+<script>
+function openScheduleEditModal(id, ref, freq, due, mailingEnabled, mailingFreq, status) {
+    document.getElementById('scheduleEditForm').action = "{{ url('/contracts') }}/" + id;
+    document.getElementById('seRef').textContent = ref || '';
+    document.getElementById('seFreq').value = freq || '6 Monthly';
+    document.getElementById('seDue').value = due || '';
+    document.getElementById('seMailingEnabled').checked = !!mailingEnabled;
+    document.getElementById('seMailingFreq').value = mailingFreq || 'monthly';
+    document.getElementById('seStatus').value = status || 'active';
+    new bootstrap.Modal(document.getElementById('scheduleEditModal')).show();
+}
 </script>
 </x-app-layout>

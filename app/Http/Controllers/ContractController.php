@@ -198,7 +198,7 @@ class ContractController extends Controller
             ]);
         }
 
-        return redirect()->route('contracts.index')->with('success', 'Contract updated successfully.');
+        return back()->with('success', 'Contract updated successfully.');
     }
 
     public function destroy(Contract $contract): RedirectResponse
@@ -214,7 +214,7 @@ class ContractController extends Controller
         // Send email notification for contract deletion
         $this->notificationService->sendContractDeleted($contractData, auth()->user());
 
-        return redirect()->route('contracts.index')->with('success', 'Contract deleted successfully.');
+        return back()->with('success', 'Contract deleted successfully.');
     }
 
     private function redirectAfterSave(Request $request, string $message): RedirectResponse

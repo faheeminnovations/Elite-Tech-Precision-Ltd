@@ -269,6 +269,7 @@
                     <select name="site_id" id="site_id" class="form-select">
                         <option value="">-- Select Site --</option>
                     </select>
+                    <div id="customerSitesPreview" class="mt-2 d-flex flex-column gap-1"></div>
                     <div id="newSiteBox" class="qe-inline-box mt-2 d-none">
                         <label class="form-label small fw-semibold mb-1 text-primary">New Site Details</label>
                         <input type="text" name="new_site_name" id="new_site_name" class="form-control form-control-sm mb-2" placeholder="Site / Branch Name *">
@@ -587,28 +588,14 @@ document.addEventListener('DOMContentLoaded', function () {
     // Cascading Customer -> Sites -> Doors
     const customerSelect = document.getElementById('customer_id');
     const siteSelect = document.getElementById('site_id');
+    const sitesPreview = document.getElementById('customerSitesPreview');
     const doorsList = document.getElementById('existingDoorsList');
 
     customerSelect.addEventListener('change', async () => {
         siteSelect.innerHTML = '<option value="">Loading sites...</option>';
+        sitesPreview.innerHTML = '';
         doorsList.innerHTML = '';
-        // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
-    const qeFreq = document.getElementById('qe_frequency');
-    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
-    if (qeFreq && qeCustomPpm) {
-        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
-        qeFreq.addEventListener('change', togglePpm);
-        togglePpm();
-    }
-    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
-    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
-    if (qeMailingFreq && qeCustomRem) {
-        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
-        qeMailingFreq.addEventListener('change', toggleRem);
-        toggleRem();
-    }
-
-    updateSummary();
+        updateSummary();
         if (!customerSelect.value) {
             siteSelect.innerHTML = '<option value="">-- Select Site --</option>';
             return;
@@ -621,28 +608,74 @@ document.addEventListener('DOMContentLoaded', function () {
             opt.value = s.id;
             opt.textContent = s.site_name + (s.area ? ` (${s.area})` : '');
             siteSelect.appendChild(opt);
+
+            const row = document.createElement('div');
+            row.className = 'd-flex justify-content-between align-items-center border rounded-2 px-2 py-1 bg-light small';
+            row.innerHTML = `
+                <button type="button" class="btn btn-link btn-sm p-0 text-start text-decoration-none fw-semibold text-dark flex-grow-1 select-site-pill" data-id="${s.id}">
+                    <i class="bi bi-geo-alt text-primary me-1"></i>${s.site_name}${s.area ? ` <span class="text-muted fw-normal">(${s.area})</span>` : ''}
+                </button>
+                <span class="d-flex gap-1">
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-1 edit-site-pill" data-id="${s.id}" title="Edit Site"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-1 delete-site-pill" data-id="${s.id}" title="Delete Site"><i class="bi bi-trash"></i></button>
+                </span>`;
+            row.querySelector('.select-site-pill').addEventListener('click', () => {
+                siteSelect.value = String(s.id);
+                siteSelect.dispatchEvent(new Event('change'));
+            });
+            row.querySelector('.edit-site-pill').addEventListener('click', async () => {
+                const { value: formValues } = await Swal.fire({
+                    title: 'Edit Site',
+                    html: `
+                        <input id="sw_site_name" class="swal2-input" placeholder="Site Name" value="${(s.site_name || '').replace(/"/g, '&quot;')}">
+                        <input id="sw_site_address" class="swal2-input" placeholder="Address (optional)" value="${(s.address || '').replace(/"/g, '&quot;')}">
+                    `,
+                    focusConfirm: false,
+                    showCancelButton: true,
+                    confirmButtonText: 'Save',
+                    preConfirm: () => {
+                        const name = document.getElementById('sw_site_name').value.trim();
+                        if (!name) { Swal.showValidationMessage('Site name is required'); return false; }
+                        return { name, address: document.getElementById('sw_site_address').value.trim() };
+                    }
+                });
+                if (!formValues) return;
+                const fd = new FormData();
+                fd.append('_token', '{{ csrf_token() }}');
+                fd.append('_method', 'PUT');
+                fd.append('customer_id', customerSelect.value);
+                if (s.region_id) fd.append('region_id', s.region_id);
+                fd.append('site_name', formValues.name);
+                fd.append('address', formValues.address);
+                fd.append('status', s.status || 'active');
+                const updRes = await fetch(`/sites/${s.id}`, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (updRes.ok) {
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: 'Site updated!', showConfirmButton: false, timer: 1800 });
+                    customerSelect.dispatchEvent(new Event('change'));
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Error', text: 'Could not update site.' });
+                }
+            });
+            row.querySelector('.delete-site-pill').addEventListener('click', async () => {
+                const ok = typeof Swal !== 'undefined'
+                    ? (await Swal.fire({ title: 'Delete this site?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Yes, Delete' })).isConfirmed
+                    : confirm('Delete this site?');
+                if (!ok) return;
+                const fd = new FormData();
+                fd.append('_token', '{{ csrf_token() }}');
+                fd.append('_method', 'DELETE');
+                const delRes = await fetch(`/sites/${s.id}`, { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (delRes.ok) {
+                    customerSelect.dispatchEvent(new Event('change'));
+                }
+            });
+            sitesPreview.appendChild(row);
         });
     });
 
     siteSelect.addEventListener('change', async () => {
         doorsList.innerHTML = '';
-        // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
-    const qeFreq = document.getElementById('qe_frequency');
-    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
-    if (qeFreq && qeCustomPpm) {
-        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
-        qeFreq.addEventListener('change', togglePpm);
-        togglePpm();
-    }
-    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
-    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
-    if (qeMailingFreq && qeCustomRem) {
-        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
-        qeMailingFreq.addEventListener('change', toggleRem);
-        toggleRem();
-    }
-
-    updateSummary();
+        updateSummary();
         if (!siteSelect.value) return;
         const res = await fetch(`/api/sites/${siteSelect.value}/doors`);
         const doors = await res.json();

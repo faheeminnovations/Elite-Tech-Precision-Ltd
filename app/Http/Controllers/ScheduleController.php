@@ -27,6 +27,7 @@ class ScheduleController extends Controller
 
         if (in_array($type, ['all', 'ppm', 'overdue'], true)) {
             $q = Contract::with(['region', 'customer', 'site', 'doors'])
+                ->whereHas('customer')
                 ->whereNotIn('status', ['cancelled', 'expired']);
             if ($regionId) {
                 $q->where('region_id', $regionId);
@@ -41,7 +42,8 @@ class ScheduleController extends Controller
         }
 
         if (in_array($type, ['all', 'visit'], true)) {
-            $q = Service::with(['region', 'customer', 'site', 'engineer']);
+            $q = Service::with(['region', 'customer', 'site', 'engineer'])
+                ->whereHas('customer');
             if ($regionId) {
                 $q->where('region_id', $regionId);
             }
@@ -52,7 +54,8 @@ class ScheduleController extends Controller
         }
 
         if (in_array($type, ['all', 'response'], true)) {
-            $q = Response::with(['region', 'customer', 'site', 'contract']);
+            $q = Response::with(['region', 'customer', 'site', 'contract'])
+                ->whereHas('customer');
             if ($regionId) {
                 $q->where('region_id', $regionId);
             }
