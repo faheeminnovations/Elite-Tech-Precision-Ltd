@@ -167,10 +167,20 @@
                         @if($site->contact_number) ({{ $site->contact_number }}) @endif
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
                     <span class="badge bg-secondary-subtle text-secondary">{{ $site->doors->count() }} Doors</span>
                     <span class="badge bg-primary-subtle text-primary">{{ $site->contracts->count() }} Contracts</span>
                     <span class="badge bg-info-subtle text-info">{{ $site->services->count() }} Visits</span>
+                    <a href="{{ route('sites.edit', $site) }}" onclick="event.stopPropagation();" class="btn btn-outline-primary btn-sm py-0 px-2" title="Edit Site">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form action="{{ route('sites.destroy', $site) }}" method="POST" class="d-inline" onclick="event.stopPropagation();" onsubmit="return confirm('Delete this site and its linked records?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete Site">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
                     <i class="bi bi-chevron-down text-muted ms-1"></i>
                 </div>
             </div>
@@ -184,7 +194,7 @@
                             <div class="row g-2">
                                 @foreach($site->doors as $door)
                                     <div class="col-md-4">
-                                        <div class="cw-door-chip d-flex justify-content-between align-items-center">
+                                        <div class="cw-door-chip d-flex justify-content-between align-items-center gap-2">
                                             <div>
                                                 <div class="fw-semibold text-dark">{{ $door->door_name }}</div>
                                                 <div class="small text-muted">
@@ -192,7 +202,19 @@
                                                     @if($door->door_type) · {{ $door->door_type }} @endif
                                                 </div>
                                             </div>
-                                            <span class="badge bg-success-subtle text-success">{{ ucfirst($door->status ?? 'active') }}</span>
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="badge bg-success-subtle text-success">{{ ucfirst($door->status ?? 'active') }}</span>
+                                                <a href="{{ route('doors.edit', $door) }}" class="btn btn-outline-primary btn-sm py-0 px-1" title="Edit Asset">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form action="{{ route('doors.destroy', $door) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this door/asset?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1" title="Delete Asset">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </div>
                                     </div>
                                 @endforeach
@@ -211,10 +233,12 @@
                                     <thead class="table-light">
                                         <tr class="small">
                                             <th>Contract Ref</th>
-                                            <th>Frequency</th>
+                                            <th>PPM Frequency</th>
                                             <th>Next PPM Due</th>
+                                            <th>Reminder Freq</th>
                                             <th>Doors Covered</th>
                                             <th>Status</th>
+                                            <th class="text-end">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody class="small">
@@ -223,8 +247,27 @@
                                                 <td class="fw-semibold">{{ $contract->contract_ref }}</td>
                                                 <td>{{ $contract->frequency ?: '—' }}</td>
                                                 <td>{{ optional($contract->next_ppm_due)->format('d M Y') ?? '—' }}</td>
+                                                <td>
+                                                    @if($contract->mailing_enabled)
+                                                        <span class="badge bg-info-subtle text-info">{{ ucfirst($contract->mailing_frequency ?: 'monthly') }}</span>
+                                                    @else
+                                                        <span class="text-muted">Disabled</span>
+                                                    @endif
+                                                </td>
                                                 <td>{{ $contract->doors->count() }} door(s)</td>
                                                 <td><span class="badge bg-primary-subtle text-primary">{{ ucfirst($contract->status ?? 'active') }}</span></td>
+                                                <td class="text-end text-nowrap">
+                                                    <a href="{{ route('contracts.edit', $contract) }}" class="btn btn-outline-primary btn-sm py-0 px-2" title="Edit Schedule">
+                                                        <i class="bi bi-pencil"></i> Edit
+                                                    </a>
+                                                    <form action="{{ route('contracts.destroy', $contract) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this contract/PPM schedule?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete Schedule">
+                                                            <i class="bi bi-trash"></i> Delete
+                                                        </button>
+                                                    </form>
+                                                </td>
                                             </tr>
                                         @endforeach
                                     </tbody>

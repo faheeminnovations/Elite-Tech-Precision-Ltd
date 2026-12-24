@@ -370,15 +370,17 @@
                     <input type="date" name="expiry_date" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-semibold">Service Frequency</label>
-                    <select name="frequency" class="form-select form-select-sm">
+                    <label class="form-label small fw-semibold">PPM / Service Frequency</label>
+                    <select name="frequency" id="qe_frequency" class="form-select form-select-sm no-select2">
                         <option value="3 Monthly">3 Monthly</option>
                         <option value="6 Monthly" selected>6 Monthly</option>
                         <option value="Annual">Annual</option>
+                        <option value="Custom Date">Custom Date</option>
                     </select>
+                    <input type="date" name="custom_ppm_date" id="qe_custom_ppm_date" class="form-control form-control-sm mt-2 d-none" title="Select Custom PPM Date">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-semibold">Next PPM Due <span class="text-muted fw-normal">(auto if blank)</span></label>
+                    <label class="form-label small fw-semibold">Next PPM Due <span class="text-muted fw-normal">(change next PPM only / auto if blank)</span></label>
                     <input type="date" name="next_ppm_due" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
@@ -389,13 +391,15 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold">Reminder Frequency</label>
-                    <select name="mailing_frequency" class="form-select form-select-sm">
+                    <select name="mailing_frequency" id="qe_mailing_frequency" class="form-select form-select-sm no-select2">
                         <option value="monthly" selected>Monthly</option>
                         <option value="weekly">Weekly</option>
                         <option value="quarterly">Quarterly</option>
                         <option value="yearly">Yearly</option>
                         <option value="daily">Daily</option>
+                        <option value="custom">Custom Date</option>
                     </select>
+                    <input type="date" name="custom_reminder_date" id="qe_custom_reminder_date" class="form-control form-control-sm mt-2 d-none" title="Select Custom Reminder Date">
                 </div>
             </div>
 
@@ -486,7 +490,23 @@ document.addEventListener('DOMContentLoaded', function () {
         btn?.addEventListener('click', () => {
             box.classList.toggle('d-none');
             btn.classList.toggle('active');
-            updateSummary();
+            // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
+    const qeFreq = document.getElementById('qe_frequency');
+    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
+    if (qeFreq && qeCustomPpm) {
+        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
+        qeFreq.addEventListener('change', togglePpm);
+        togglePpm();
+    }
+    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
+    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
+    if (qeMailingFreq && qeCustomRem) {
+        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
+        qeMailingFreq.addEventListener('change', toggleRem);
+        toggleRem();
+    }
+
+    updateSummary();
         });
     };
     toggle('toggleNewRegion', 'newRegionBox');
@@ -498,7 +518,23 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('contractFields').classList.toggle('d-none', val !== 'contract');
         document.getElementById('serviceFields').classList.toggle('d-none', val !== 'service');
         document.getElementById('responseFields').classList.toggle('d-none', val !== 'response');
-        updateSummary();
+        // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
+    const qeFreq = document.getElementById('qe_frequency');
+    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
+    if (qeFreq && qeCustomPpm) {
+        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
+        qeFreq.addEventListener('change', togglePpm);
+        togglePpm();
+    }
+    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
+    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
+    if (qeMailingFreq && qeCustomRem) {
+        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
+        qeMailingFreq.addEventListener('change', toggleRem);
+        toggleRem();
+    }
+
+    updateSummary();
     };
     document.querySelectorAll('input[name="action_type"]').forEach(r => r.addEventListener('change', updateActionFields));
 
@@ -556,7 +592,23 @@ document.addEventListener('DOMContentLoaded', function () {
     customerSelect.addEventListener('change', async () => {
         siteSelect.innerHTML = '<option value="">Loading sites...</option>';
         doorsList.innerHTML = '';
-        updateSummary();
+        // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
+    const qeFreq = document.getElementById('qe_frequency');
+    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
+    if (qeFreq && qeCustomPpm) {
+        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
+        qeFreq.addEventListener('change', togglePpm);
+        togglePpm();
+    }
+    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
+    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
+    if (qeMailingFreq && qeCustomRem) {
+        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
+        qeMailingFreq.addEventListener('change', toggleRem);
+        toggleRem();
+    }
+
+    updateSummary();
         if (!customerSelect.value) {
             siteSelect.innerHTML = '<option value="">-- Select Site --</option>';
             return;
@@ -574,7 +626,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
     siteSelect.addEventListener('change', async () => {
         doorsList.innerHTML = '';
-        updateSummary();
+        // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
+    const qeFreq = document.getElementById('qe_frequency');
+    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
+    if (qeFreq && qeCustomPpm) {
+        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
+        qeFreq.addEventListener('change', togglePpm);
+        togglePpm();
+    }
+    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
+    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
+    if (qeMailingFreq && qeCustomRem) {
+        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
+        qeMailingFreq.addEventListener('change', toggleRem);
+        toggleRem();
+    }
+
+    updateSummary();
         if (!siteSelect.value) return;
         const res = await fetch(`/api/sites/${siteSelect.value}/doors`);
         const doors = await res.json();
@@ -608,6 +676,22 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             customerSelect.dispatchEvent(new Event('change'));
         }
+    }
+
+    // Toggle Custom Date inputs for PPM Frequency & Reminder Frequency
+    const qeFreq = document.getElementById('qe_frequency');
+    const qeCustomPpm = document.getElementById('qe_custom_ppm_date');
+    if (qeFreq && qeCustomPpm) {
+        const togglePpm = () => qeCustomPpm.classList.toggle('d-none', qeFreq.value !== 'Custom Date');
+        qeFreq.addEventListener('change', togglePpm);
+        togglePpm();
+    }
+    const qeMailingFreq = document.getElementById('qe_mailing_frequency');
+    const qeCustomRem = document.getElementById('qe_custom_reminder_date');
+    if (qeMailingFreq && qeCustomRem) {
+        const toggleRem = () => qeCustomRem.classList.toggle('d-none', qeMailingFreq.value !== 'custom');
+        qeMailingFreq.addEventListener('change', toggleRem);
+        toggleRem();
     }
 
     updateSummary();

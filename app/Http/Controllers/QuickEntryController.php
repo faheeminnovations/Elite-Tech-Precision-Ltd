@@ -73,7 +73,9 @@ class QuickEntryController extends Controller
             'frequency' => ['nullable', 'string', 'max:100'],
             'next_ppm_due' => ['nullable', 'date'],
             'mailing_enabled' => ['nullable', 'boolean'],
-            'mailing_frequency' => ['nullable', 'string', 'in:none,daily,weekly,monthly,quarterly,yearly'],
+            'mailing_frequency' => ['nullable', 'string', 'in:none,daily,weekly,monthly,quarterly,yearly,custom'],
+            'custom_ppm_date' => ['nullable', 'date'],
+            'custom_reminder_date' => ['nullable', 'date'],
             // Service fields
             'job_ref' => ['nullable', 'string', 'max:150'],
             'service_type' => ['nullable', 'string', 'max:100'],
