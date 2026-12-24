@@ -311,7 +311,7 @@ class QuickEntryController extends Controller
         $service = $result['service'];
 
         $customerEmail = $site->email ?: $customer->email;
-        $officeEmailsRaw = env('MAIL_NOTIFICATION_ADDRESS', 'faheeminnovations@gmail.com');
+        $officeEmailsRaw = env('MAIL_NOTIFICATION_ADDRESS', 'elitetech.irl@gmail.com');
         $officeEmails = array_filter(array_map('trim', explode(',', (string) $officeEmailsRaw)));
 
         $recipients = array_values(array_unique(array_filter(array_merge([$customerEmail], $officeEmails))));

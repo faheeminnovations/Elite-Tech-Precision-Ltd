@@ -64,7 +64,7 @@ class SendPPMReminders extends Command
             return 0;
         }
         
-        $internalEmail = config('app.internal_reminder_email', 'support@devfaheem.com');
+        $internalEmail = config('app.internal_reminder_email', 'elitetech.irl@gmail.com');
         $internalEmails = explode(',', $internalEmail);
         
         // Send overdue PPM reminders
