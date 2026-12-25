@@ -187,6 +187,13 @@ class ContractController extends Controller
             $validated['next_email_due'] = null;
         }
 
+        // Reset last_email_sent when reminder schedule or frequency is changed so the new schedule triggers immediately when due
+        $freqChanged = array_key_exists('mailing_frequency', $validated) && $validated['mailing_frequency'] !== $contract->mailing_frequency;
+        $dueChanged = array_key_exists('next_email_due', $validated) && (string) $validated['next_email_due'] !== (string) $contract->next_email_due;
+        if (($freqChanged || $dueChanged) && !empty($validated['mailing_frequency'])) {
+            $validated['last_email_sent'] = null;
+        }
+
         $oldStatus = $contract->status;
         $newStatus = $validated['status'] ?? $contract->status;
 
