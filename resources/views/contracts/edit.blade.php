@@ -245,8 +245,8 @@
                         <small class="text-muted" style="font-size:11px;">How often to send email notifications for this contract</small>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Next Email Due</label>
-                        <input class="form-control" type="date" name="next_email_due" id="nextEmailDue" value="{{ old('next_email_due', optional($contract->next_email_due)->format('Y-m-d')) }}">
+                        <label class="form-label">Next Email Due (Date & Time)</label>
+                        <input class="form-control" type="datetime-local" name="next_email_due" id="nextEmailDue" value="{{ old('next_email_due', optional($contract->next_email_due)->format('Y-m-d\TH:i')) }}">
                         <small class="text-muted" style="font-size:11px;">Auto-calculated based on frequency (can be manually changed)</small>
                     </div>
                 </div>

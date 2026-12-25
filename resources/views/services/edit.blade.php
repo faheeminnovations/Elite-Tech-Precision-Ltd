@@ -276,8 +276,8 @@
                         <small class="text-muted" style="font-size:11px;">How often to send email notifications for this service</small>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Next Email Due</label>
-                        <input type="date" class="form-control" name="next_email_due" value="{{ old('next_email_due', $service->next_email_due?->format('Y-m-d')) }}">
+                        <label class="form-label">Next Email Due (Date & Time)</label>
+                        <input type="datetime-local" class="form-control" name="next_email_due" value="{{ old('next_email_due', $service->next_email_due?->format('Y-m-d\TH:i')) }}">
                         <small class="text-muted" style="font-size:11px;">Optional: Set first email date (will auto-calculate based on frequency if not set)</small>
                     </div>
                 </div>
