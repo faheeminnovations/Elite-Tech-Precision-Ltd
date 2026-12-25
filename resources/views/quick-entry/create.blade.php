@@ -299,7 +299,7 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                 <div>
                     <div class="fw-bold text-dark d-flex align-items-center">
-                        <span class="qe-step-badge">4</span>Doors / Assets at This Site
+                        <span class="qe-step-badge">4</span>Assets at This Site
                     </div>
                     <small class="text-muted">Tick existing doors or add new ones in seconds.</small>
                 </div>
