@@ -367,7 +367,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold">Reminder Frequency</label>
-                    <select name="mailing_frequency" id="seMailingFreq" class="form-select form-select-sm no-select2">
+                    <select name="mailing_frequency" id="seMailingFreq" class="form-select form-select-sm no-select2" onchange="toggleCustomReminder('seMailingFreq', 'seCustomEmailDueWrap')">
                         <option value="daily">Daily</option>
                         <option value="weekly">Weekly</option>
                         <option value="monthly">Monthly</option>
@@ -375,6 +375,10 @@
                         <option value="yearly">Yearly</option>
                         <option value="custom">Custom Date</option>
                     </select>
+                </div>
+                <div class="col-md-6" id="seCustomEmailDueWrap" style="display:none;">
+                    <label class="form-label small fw-semibold">Custom Reminder Date & Time</label>
+                    <input type="datetime-local" name="next_email_due" id="seNextEmailDue" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold">Status</label>
@@ -450,6 +454,13 @@ document.getElementById('emailPreviewModal')?.addEventListener('show.bs.modal', 
 });
 </script>
 <script>
+function toggleCustomReminder(selectId, wrapId) {
+    const sel = document.getElementById(selectId);
+    const wrap = document.getElementById(wrapId);
+    if (!sel || !wrap) return;
+    wrap.style.display = sel.value === 'custom' ? 'block' : 'none';
+}
+
 function openScheduleEditModal(id, ref, freq, due, mailingEnabled, mailingFreq, status) {
     document.getElementById('scheduleEditForm').action = "{{ url('/contracts') }}/" + id;
     document.getElementById('seRef').textContent = ref || '';
@@ -458,6 +469,7 @@ function openScheduleEditModal(id, ref, freq, due, mailingEnabled, mailingFreq, 
     document.getElementById('seMailingEnabled').checked = !!mailingEnabled;
     document.getElementById('seMailingFreq').value = mailingFreq || 'monthly';
     document.getElementById('seStatus').value = status || 'active';
+    toggleCustomReminder('seMailingFreq', 'seCustomEmailDueWrap');
     new bootstrap.Modal(document.getElementById('scheduleEditModal')).show();
 }
 </script>

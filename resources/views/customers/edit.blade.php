@@ -451,7 +451,7 @@
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold">Reminder Frequency</label>
-                    <select name="mailing_frequency" id="ec_mailing_frequency" class="form-select form-select-sm no-select2">
+                    <select name="mailing_frequency" id="ec_mailing_frequency" class="form-select form-select-sm no-select2" onchange="toggleCustomReminder('ec_mailing_frequency', 'ecCustomEmailDueWrap')">
                         <option value="daily">Daily</option>
                         <option value="weekly">Weekly</option>
                         <option value="monthly">Monthly</option>
@@ -459,6 +459,10 @@
                         <option value="yearly">Yearly</option>
                         <option value="custom">Custom Date</option>
                     </select>
+                </div>
+                <div class="col-md-6" id="ecCustomEmailDueWrap" style="display:none;">
+                    <label class="form-label small fw-semibold">Custom Reminder Date & Time</label>
+                    <input type="datetime-local" name="next_email_due" id="ec_next_email_due" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold">Status</label>
@@ -606,6 +610,13 @@ function openEditDoorModal(id, siteId, name, location, type, status) {
     new bootstrap.Modal(document.getElementById('editDoorModal')).show();
 }
 
+function toggleCustomReminder(selectId, wrapId) {
+    const sel = document.getElementById(selectId);
+    const wrap = document.getElementById(wrapId);
+    if (!sel || !wrap) return;
+    wrap.style.display = sel.value === 'custom' ? 'block' : 'none';
+}
+
 function openEditContractModal(id, siteId, ref, frequency, nextPpmDue, mailingEnabled, mailingFrequency, status) {
     document.getElementById('editContractForm').action = "{{ url('/contracts') }}/" + id;
     document.getElementById('ed_site_id').value = siteId || '';
@@ -615,6 +626,7 @@ function openEditContractModal(id, siteId, ref, frequency, nextPpmDue, mailingEn
     document.getElementById('ec_mailing_enabled').checked = !!mailingEnabled;
     document.getElementById('ec_mailing_frequency').value = mailingFrequency || 'monthly';
     document.getElementById('ec_status').value = status || 'active';
+    toggleCustomReminder('ec_mailing_frequency', 'ecCustomEmailDueWrap');
     new bootstrap.Modal(document.getElementById('editContractModal')).show();
 }
 </script>
