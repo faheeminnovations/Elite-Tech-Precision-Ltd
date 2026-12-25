@@ -115,37 +115,35 @@
                     <h4>Email Type Configuration</h4>
                     <p class="text-muted small">Select which specific actions should trigger email notifications</p>
                     
-                    @foreach($emailSettings as $category => $settings)
-                        @if($settings->count() > 0)
-                            <div class="card mb-3">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        @if($category === 'reminder')
-                                            <i class="bi bi-bell me-2"></i>Reminder Notifications
-                                        @else
-                                            {{ ucfirst($category) }} Notifications
-                                        @endif
-                                    </h5>
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <h5 class="mb-0"><i class="bi bi-bell me-2"></i>Email Notifications</h5>
+                        </div>
+                        <div class="card-body">
+                            @php
+                                $activeReminders = \App\Models\EmailNotificationSetting::whereIn('email_type', [
+                                    'service_overdue_reminder',
+                                    'customer_response_notification',
+                                    'no_response_3day_reminder',
+                                ])->get();
+                            @endphp
+                            @foreach($activeReminders as $setting)
+                                <div class="form-check form-switch mb-2">
+                                    <input type="hidden" name="email_notifications[{{ $setting->email_type }}]" value="0">
+                                    <input class="form-check-input"
+                                           type="checkbox"
+                                           name="email_notifications[{{ $setting->email_type }}]"
+                                           id="email_{{ $setting->email_type }}"
+                                           value="1"
+                                           {{ $setting->is_enabled ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="email_{{ $setting->email_type }}">
+                                        {{ $setting->display_name }}
+                                    </label>
+                                    <div class="text-muted small">{{ $setting->description }}</div>
                                 </div>
-                                <div class="card-body">
-                                    @foreach($settings as $setting)
-                                        <div class="form-check form-switch mb-2">
-                                            <input class="form-check-input" 
-                                                   type="checkbox" 
-                                                   name="email_notifications[{{ $setting->email_type }}]" 
-                                                   id="email_{{ $setting->email_type }}"
-                                                   value="1"
-                                                   {{ $setting->is_enabled ? 'checked' : '' }}>
-                                            <label class="form-check-label" for="email_{{ $setting->email_type }}">
-                                                {{ $setting->display_name }}
-                                            </label>
-                                            <div class="text-muted small">{{ $setting->description }}</div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                    @endforeach
+                            @endforeach
+                        </div>
+                    </div>
                 </div>
             </div>
 
