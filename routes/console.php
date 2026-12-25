@@ -37,8 +37,3 @@ Schedule::command('eliteflow:send-reminders')
 Schedule::command('mailing:dispatch')
     ->everyMinute()
     ->description('Dispatch contract and service mailing notifications based on mailing frequency');
-
-// Check for customers who did not respond within 3 days
-Schedule::command('emails:check-no-response')
-    ->dailyAt('09:30')
-    ->description('Record no response and email internal team if customer has not responded within 3 days');

@@ -30,7 +30,7 @@ class ReminderPortalController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $record = Response::create([
+        Response::create([
             'region_id' => $contract->region_id,
             'customer_id' => $contract->customer_id,
             'site_id' => $contract->site_id,
@@ -45,41 +45,6 @@ class ReminderPortalController extends Controller
             'response_time' => now()->format('H:i'),
             'notes' => $data['notes'] ?? null,
         ]);
-
-        // Notify internal team about customer response
-        $internalEmail = config('app.internal_reminder_email', 'elitetech.irl@gmail.com');
-        $label = match ($data['response']) {
-            'approved' => 'Accepted the Date',
-            'reschedule' => 'Requested Reschedule',
-            'declined' => 'Declined',
-            default => ucfirst($data['response']),
-        };
-
-        try {
-            $body = "Customer Response Received\n\n"
-                . "Customer: {$contract->customer_name}\n"
-                . "Site: {$contract->site_name}\n"
-                . "Contract Ref: {$contract->contract_ref}\n"
-                . "PPM Due Date: " . (optional($contract->next_ppm_due)->format('d M Y') ?? '—') . "\n"
-                . "Response: {$label}\n"
-                . "Notes: " . ($data['notes'] ?: '—') . "\n"
-                . "Responded At: {$record->responded_on} {$record->response_time}\n";
-
-            foreach (explode(',', $internalEmail) as $email) {
-                $email = trim($email);
-                if ($email) {
-                    Mail::raw($body, function ($message) use ($email, $contract, $label) {
-                        $message->to($email)
-                            ->subject("[PMP APP] Customer Response: {$label} — {$contract->contract_ref}");
-                    });
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::error('Failed to send internal customer response email', [
-                'contract_id' => $contract->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
 
         return back()->with('success', 'Thank you! Your response has been recorded.');
     }
