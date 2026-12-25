@@ -49,10 +49,6 @@ class DispatchMailingNotifications extends Command
         $contracts = Contract::whereNotNull('mailing_frequency')
             ->whereNotNull('next_email_due')
             ->where('next_email_due', '<=', Carbon::now())
-            ->where(function ($query) {
-                $query->whereNull('last_email_sent')
-                    ->orWhere('last_email_sent', '<', Carbon::now()->subHours(24));
-            })
             ->get();
 
         foreach ($contracts as $contract) {
