@@ -33,7 +33,7 @@ class DispatchMailingNotifications extends Command
 
         foreach ($customers as $customer) {
             try {
-                SendMailingNotificationJob::dispatch($customer, 'customer');
+                SendMailingNotificationJob::dispatchSync($customer, 'customer');
                 $dispatchedCount++;
                 $this->info("Dispatched customer notification: {$customer->name}");
             } catch (\Exception $e) {
@@ -57,7 +57,7 @@ class DispatchMailingNotifications extends Command
 
         foreach ($contracts as $contract) {
             try {
-                SendMailingNotificationJob::dispatch($contract, 'contract');
+                SendMailingNotificationJob::dispatchSync($contract, 'contract');
                 $dispatchedCount++;
                 $this->info("Dispatched contract notification: {$contract->contract_ref}");
             } catch (\Exception $e) {
@@ -81,7 +81,7 @@ class DispatchMailingNotifications extends Command
 
         foreach ($services as $service) {
             try {
-                SendMailingNotificationJob::dispatch($service, 'service');
+                SendMailingNotificationJob::dispatchSync($service, 'service');
                 $dispatchedCount++;
                 $this->info("Dispatched service notification: {$service->job_ref}");
             } catch (\Exception $e) {

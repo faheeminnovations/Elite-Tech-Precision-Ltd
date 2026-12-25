@@ -75,10 +75,10 @@ class Contract extends Model
     protected $casts = [
         'start_date' => 'date',
         'expiry_date' => 'date',
-        'last_ppm_date' => 'date',
-        'next_ppm_due' => 'date',
-        'last_email_sent' => 'date',
-        'next_email_due' => 'date',
+        'last_ppm_date' => 'datetime',
+        'next_ppm_due' => 'datetime',
+        'last_email_sent' => 'datetime',
+        'next_email_due' => 'datetime',
     ];
 
     public function region(): BelongsTo
