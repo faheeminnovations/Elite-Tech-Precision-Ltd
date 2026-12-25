@@ -276,8 +276,8 @@
                         <input class="form-control" type="date" name="last_ppm_date" value="{{ old('last_ppm_date', optional($contract->last_ppm_date)->format('Y-m-d')) }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Next PPM Due</label>
-                        <input class="form-control" type="date" name="next_ppm_due" value="{{ old('next_ppm_due', optional($contract->next_ppm_due)->format('Y-m-d')) }}">
+                        <label class="form-label">Next PPM Due (Date & Time)</label>
+                        <input class="form-control" type="datetime-local" name="next_ppm_due" value="{{ old('next_ppm_due', optional($contract->next_ppm_due)->format('Y-m-d\TH:i')) }}">
                     </div>
                     <div class="col-md-6">
                         <label class="form-label">Job Reference</label>

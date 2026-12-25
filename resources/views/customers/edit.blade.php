@@ -236,7 +236,7 @@
                                         <td><span class="badge bg-primary-subtle text-primary">{{ ucfirst($contract->status ?? 'active') }}</span></td>
                                         <td class="text-end text-nowrap">
                                             <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2"
-                                                onclick="openEditContractModal({{ $contract->id }}, {{ $site->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))">
+                                                onclick="openEditContractModal({{ $contract->id }}, {{ $site->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d\TH:i') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))">
                                                 <i class="bi bi-pencil"></i> Edit
                                             </button>
                                             <form action="{{ route('contracts.destroy', $contract) }}" method="POST" class="d-inline" onsubmit="return confirmDeleteSwal(event, this, 'Delete this contract/PPM schedule?');">
@@ -446,8 +446,8 @@
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-semibold">Next PPM Due (Calendar)</label>
-                    <input type="date" name="next_ppm_due" id="ec_next_ppm_due" class="form-control form-control-sm">
+                    <label class="form-label small fw-semibold">Next PPM Due (Date & Time)</label>
+                    <input type="datetime-local" name="next_ppm_due" id="ec_next_ppm_due" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold">Reminder Frequency</label>

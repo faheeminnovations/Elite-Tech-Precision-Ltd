@@ -239,7 +239,7 @@
                                         </button>
                                     </form>
                                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-2"
-                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))"
+                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d\TH:i') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))"
                                         title="Edit PPM & Reminder Schedule">
                                         <i class="bi bi-pencil"></i> Edit
                                     </button>
@@ -362,8 +362,8 @@
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-semibold">Next PPM Due (Calendar)</label>
-                    <input type="date" name="next_ppm_due" id="seDue" class="form-control form-control-sm">
+                    <label class="form-label small fw-semibold">Next PPM Due (Date & Time)</label>
+                    <input type="datetime-local" name="next_ppm_due" id="seDue" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-6">
                     <label class="form-label small fw-semibold">Reminder Frequency</label>
