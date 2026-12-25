@@ -70,7 +70,8 @@ class SendEliteFlowReminders extends Command
                 ]);
 
                 try {
-                    Mail::to($recipient)->send(new PPMReminderMail($contract));
+                    $daysUntilDue = $contract->next_ppm_due ? (int) now()->diffInDays($contract->next_ppm_due, false) : 0;
+                    Mail::to($recipient)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'customer'));
                     $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
 
                     $nextDue = $this->calculateNextEmailDue($contract->mailing_frequency, $today);
