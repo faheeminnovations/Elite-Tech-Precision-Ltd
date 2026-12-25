@@ -25,7 +25,7 @@
                 </tr>
                 <tr>
                     <td style="padding: 10px; border-bottom: 1px solid #dee2e6; font-weight: bold;">Region:</td>
-                    <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">{{ $contract->region ?? $contract->area }}</td>
+                    <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">{{ $contract->region?->name ?? $contract->area }}</td>
                 </tr>
                 @if($contract->site)
                 <tr>
