@@ -51,11 +51,15 @@ class SendMailingNotificationJob implements ShouldQueue
             return;
         }
 
-        // Check for duplicate notification (prevent sending same email twice)
+        // Prevent duplicate notification for the exact same scheduled time while allowing newly rescheduled times to send
         $existingLog = NotificationLog::where('notifiable_type', get_class($this->notifiable))
             ->where('notifiable_id', $this->notifiable->id)
             ->where('status', 'sent')
-            ->where('sent_at', '>=', Carbon::now()->subHours(24))
+            ->when($this->notifiable->next_email_due, function ($q, $scheduledFor) {
+                $q->where('scheduled_for', $scheduledFor);
+            }, function ($q) {
+                $q->where('sent_at', '>=', Carbon::now()->subHours(24));
+            })
             ->first();
 
         if ($existingLog) {
