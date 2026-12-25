@@ -59,7 +59,6 @@ class SendMailingNotificationJob implements ShouldQueue
             ->first();
 
         if ($existingLog) {
-            $this->logNotification('skipped', 'Duplicate notification within 24 hours');
             return;
         }
 
