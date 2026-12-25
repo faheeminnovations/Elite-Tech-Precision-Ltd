@@ -37,3 +37,9 @@ Schedule::command('eliteflow:send-reminders')
 Schedule::command('mailing:dispatch')
     ->everyMinute()
     ->description('Dispatch contract and service mailing notifications based on mailing frequency');
+
+// Process any queued emails (e.g. ContractStatusMail, PPMReminderMail) every minute on shared hosting
+Schedule::command('queue:work --stop-when-empty')
+    ->everyMinute()
+    ->withoutOverlapping()
+    ->description('Process pending queued email jobs');
