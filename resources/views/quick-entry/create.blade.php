@@ -378,11 +378,11 @@
                         <option value="Annual">Annual</option>
                         <option value="Custom Date">Custom Date</option>
                     </select>
-                    <input type="date" name="custom_ppm_date" id="qe_custom_ppm_date" class="form-control form-control-sm mt-2 d-none" title="Select Custom PPM Date">
+                    <input type="datetime-local" name="custom_ppm_date" id="qe_custom_ppm_date" class="form-control form-control-sm mt-2 d-none" title="Select Custom PPM Date & Time">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label small fw-semibold">Next PPM Due <span class="text-muted fw-normal">(change next PPM only / auto if blank)</span></label>
-                    <input type="date" name="next_ppm_due" class="form-control form-control-sm">
+                    <input type="datetime-local" name="next_ppm_due" class="form-control form-control-sm">
                 </div>
                 <div class="col-md-4 d-flex align-items-end">
                     <div class="form-check form-switch mb-1">
@@ -400,7 +400,7 @@
                         <option value="daily">Daily</option>
                         <option value="custom">Custom Date</option>
                     </select>
-                    <input type="date" name="custom_reminder_date" id="qe_custom_reminder_date" class="form-control form-control-sm mt-2 d-none" title="Select Custom Reminder Date">
+                    <input type="datetime-local" name="custom_reminder_date" id="qe_custom_reminder_date" class="form-control form-control-sm mt-2 d-none" title="Select Custom Reminder Date & Time">
                 </div>
             </div>
 
