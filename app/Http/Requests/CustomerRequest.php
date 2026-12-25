@@ -53,7 +53,7 @@ class CustomerRequest extends FormRequest
             'phone' => $phoneRule,
             'email' => $emailRule,
             'job_notes' => ['nullable', 'string'],
-            'status' => ['nullable', 'string', 'max:50'],
+            'status' => ['nullable', 'string', 'in:active,inactive'],
             'category' => ['nullable', 'string', 'in:chain,new'],
             'region' => ['nullable', 'string', 'max:100'],
             'sites' => ['nullable', 'string'],
@@ -77,6 +77,7 @@ class CustomerRequest extends FormRequest
             'email.email' => 'Please provide a valid email address.',
             'email.max' => 'Email must not exceed 255 characters.',
             'email.unique' => 'This email is already in use by another customer.',
+            'status.in' => 'Status must be either Active or Inactive.',
             'category.in' => 'Category must be either chain or new.',
             'region.max' => 'Region must not exceed 100 characters.',
         ];

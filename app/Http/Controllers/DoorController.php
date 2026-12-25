@@ -73,6 +73,7 @@ class DoorController extends Controller
             'customer_site_id' => ['required', 'exists:customer_sites,id'],
             'door_name' => ['required', 'string', 'max:255'],
             'location_details' => ['nullable', 'string'],
+            'door_type' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:active,inactive'],
         ]);
 
@@ -117,6 +118,7 @@ class DoorController extends Controller
             'customer_site_id' => ['required', 'exists:customer_sites,id'],
             'door_name' => ['required', 'string', 'max:255'],
             'location_details' => ['nullable', 'string'],
+            'door_type' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:active,inactive'],
         ]);
 

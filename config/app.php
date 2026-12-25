@@ -94,7 +94,7 @@ return [
     |
     */
 
-    'internal_reminder_email' => env('INTERNAL_REMINDER_EMAIL', 'support@devfaheem.com'),
+    'internal_reminder_email' => env('INTERNAL_REMINDER_EMAIL', 'elitetech.irl@gmail.com'),
 
     /*
     |--------------------------------------------------------------------------

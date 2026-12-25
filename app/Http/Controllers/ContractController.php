@@ -91,7 +91,8 @@ class ContractController extends Controller
     public function store(ContractRequest $request)
     {
         $validated = $request->validated();
-        $validated['area'] = $this->resolveArea($validated['customer_name'], $validated['area'] ?? null);
+        $validated['area'] = $this->resolveArea($validated['customer_name'] ?? '', $validated['area'] ?? null);
+        unset($validated['mailing_enabled']);
 
         // Set default values for fields that have database constraints but are optional in form
         $validated['frequency'] = $validated['frequency'] ?? '6 monthly';
@@ -160,19 +161,30 @@ class ContractController extends Controller
     public function update(ContractRequest $request, Contract $contract)
     {
         $validated = $request->validated();
-        $validated['area'] = $this->resolveArea($validated['customer_name'], $validated['area'] ?? null);
+        $validated['area'] = $this->resolveArea($validated['customer_name'] ?? $contract->customer_name ?? '', $validated['area'] ?? $contract->area);
 
         // Set default values for fields that have database constraints but are optional in form
         if (!isset($validated['frequency']) || $validated['frequency'] === '') {
             $validated['frequency'] = $contract->frequency ?? '6 monthly';
         }
         if (!isset($validated['status']) || $validated['status'] === '') {
-            $validated['status'] = $contract->status ?? 'upcoming';
+            $validated['status'] = $contract->status ?? 'active';
         }
 
-        // Calculate next email due date if mailing frequency is set but next_email_due is not provided
-        if (!empty($validated['mailing_frequency']) && empty($validated['next_email_due'])) {
-            $validated['next_email_due'] = $this->calculateNextEmailDate($validated['mailing_frequency']);
+        // Remove non-column checkbox flag and sync mailing_frequency/next_email_due
+        $hasMailingToggle = $request->has('mailing_enabled_present') || $request->has('mailing_enabled');
+        unset($validated['mailing_enabled']);
+        if ($hasMailingToggle && ! $request->boolean('mailing_enabled')) {
+            $validated['mailing_frequency'] = null;
+            $validated['next_email_due'] = null;
+        } elseif (!empty($validated['mailing_frequency']) && $validated['mailing_frequency'] !== 'none') {
+            $nextPpmChanged = array_key_exists('next_ppm_due', $validated) && (string) $validated['next_ppm_due'] !== (string) optional($contract->next_ppm_due)->format('Y-m-d');
+            if (empty($validated['next_email_due']) || $nextPpmChanged) {
+                $validated['next_email_due'] = $this->calculateNextEmailDate($validated['mailing_frequency']) ?? $contract->next_email_due;
+            }
+        } elseif (isset($validated['mailing_frequency']) && $validated['mailing_frequency'] === 'none') {
+            $validated['mailing_frequency'] = null;
+            $validated['next_email_due'] = null;
         }
 
         $oldStatus = $contract->status;

@@ -48,13 +48,7 @@ class Customer extends Model
 
     public const STATUSES = [
         'active' => 'Active',
-        'nocontract' => 'No Contract',
-        'upcoming' => 'Upcoming',
-        'overdue' => 'Overdue',
-        'expiring' => 'Expiring',
-        'new' => 'New',
-        'previous' => 'Previous',
-        'updated' => 'Updated',
+        'inactive' => 'Inactive',
     ];
 
     public const MAILING_FREQUENCIES = [

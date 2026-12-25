@@ -15,9 +15,13 @@ class ContractRequest extends FormRequest
 
     public function rules(): array
     {
+        $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
+
         return [
-            'site_id' => ['required', 'exists:customer_sites,id'],
+            'site_id' => $isUpdate ? ['sometimes', 'nullable', 'exists:customer_sites,id'] : ['required', 'exists:customer_sites,id'],
             'customer_id' => ['nullable', 'exists:customers,id'],
+            'customer_name' => ['nullable', 'string', 'max:255'],
+            'area' => ['nullable', 'string', 'max:150'],
             'region_id' => ['nullable', 'exists:regions,id'],
             'door_ids' => ['nullable', 'array'],
             'door_ids.*' => ['integer', 'exists:doors,id'],
@@ -30,10 +34,12 @@ class ContractRequest extends FormRequest
             'frequency' => ['nullable', 'string', 'max:100'],
             'last_ppm_date' => ['nullable', 'date'],
             'next_ppm_due' => ['nullable', 'date'],
+            'next_email_due' => ['nullable', 'date'],
             'customer_contact' => ['nullable', 'string', 'max:255'],
             'customer_email' => ['nullable', 'email', 'max:255'],
             'status' => ['nullable', 'string', 'max:50'],
-            'mailing_frequency' => ['nullable', 'string', 'in:none,daily,weekly,monthly,quarterly,yearly'],
+            'mailing_enabled' => ['nullable', 'boolean'],
+            'mailing_frequency' => ['nullable', 'string', 'in:none,daily,weekly,monthly,quarterly,yearly,custom'],
             'notes' => ['nullable', 'string'],
         ];
     }

@@ -226,8 +226,8 @@
                                         <td>{{ $contract->frequency ?: '—' }}</td>
                                         <td>{{ optional($contract->next_ppm_due)->format('d M Y') ?? '—' }}</td>
                                         <td>
-                                            @if($contract->mailing_enabled)
-                                                <span class="badge bg-info-subtle text-info">{{ ucfirst($contract->mailing_frequency ?: 'monthly') }}</span>
+                                            @if(!empty($contract->mailing_frequency))
+                                                <span class="badge bg-info-subtle text-info">{{ ucfirst($contract->mailing_frequency) }}</span>
                                             @else
                                                 <span class="text-muted">Disabled</span>
                                             @endif
@@ -236,7 +236,7 @@
                                         <td><span class="badge bg-primary-subtle text-primary">{{ ucfirst($contract->status ?? 'active') }}</span></td>
                                         <td class="text-end text-nowrap">
                                             <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2"
-                                                onclick="openEditContractModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ $contract->mailing_enabled ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))">
+                                                onclick="openEditContractModal({{ $contract->id }}, {{ $site->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))">
                                                 <i class="bi bi-pencil"></i> Edit
                                             </button>
                                             <form action="{{ route('contracts.destroy', $contract) }}" method="POST" class="d-inline" onsubmit="return confirmDeleteSwal(event, this, 'Delete this contract/PPM schedule?');">
@@ -429,7 +429,8 @@
         <form id="editContractForm" method="POST" class="modal-content">
             @csrf
             @method('PUT')
-            <input type="hidden" name="customer_site_id" id="ed_site_id">
+            <input type="hidden" name="site_id" id="ed_site_id">
+            <input type="hidden" name="mailing_enabled_present" value="1">
             <div class="modal-header">
                 <h6 class="modal-title fw-bold">Edit PPM Schedule & Reminders — <span id="ec_ref" class="text-primary"></span></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -605,8 +606,9 @@ function openEditDoorModal(id, siteId, name, location, type, status) {
     new bootstrap.Modal(document.getElementById('editDoorModal')).show();
 }
 
-function openEditContractModal(id, ref, frequency, nextPpmDue, mailingEnabled, mailingFrequency, status) {
+function openEditContractModal(id, siteId, ref, frequency, nextPpmDue, mailingEnabled, mailingFrequency, status) {
     document.getElementById('editContractForm').action = "{{ url('/contracts') }}/" + id;
+    document.getElementById('ed_site_id').value = siteId || '';
     document.getElementById('ec_ref').textContent = ref || '';
     document.getElementById('ec_frequency').value = frequency || '6 Monthly';
     document.getElementById('ec_next_ppm_due').value = nextPpmDue || '';

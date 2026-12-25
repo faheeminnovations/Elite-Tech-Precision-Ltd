@@ -87,6 +87,23 @@
     </div>
 
     <!-- KPI Row -->
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <ul class="mb-0 small d-inline-block">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="ef-stat d-flex justify-content-between align-items-center">
@@ -222,7 +239,7 @@
                                         </button>
                                     </form>
                                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-2"
-                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ $contract->mailing_enabled ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))"
+                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))"
                                         title="Edit PPM & Reminder Schedule">
                                         <i class="bi bi-pencil"></i> Edit
                                     </button>
@@ -329,6 +346,7 @@
         <form id="scheduleEditForm" method="POST" class="modal-content border-0 shadow-lg" style="border-radius:14px;">
             @csrf
             @method('PUT')
+            <input type="hidden" name="mailing_enabled_present" value="1">
             <div class="modal-header bg-dark text-white border-0">
                 <h6 class="modal-title fw-bold mb-0"><i class="bi bi-pencil-square text-warning me-2"></i>Edit Schedule — <span id="seRef"></span></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>

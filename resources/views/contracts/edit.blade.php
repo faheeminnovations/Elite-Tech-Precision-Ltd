@@ -152,14 +152,34 @@
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">Site <span class="text-muted" style="font-weight:400;">(Select site for this contract)</span></label>
-                        <select class="form-select" name="site_id" id="siteSelect" onchange="loadDoors()">
-                            <option value="">Select a customer first</option>
+                        @php
+                            $initialSites = $contract->customer_id && isset($customerSitesData[$contract->customer_id])
+                                ? $customerSitesData[$contract->customer_id]
+                                : [];
+                            $initialSiteId = old('site_id', $contract->site_id);
+                            $initialDoors = [];
+                            foreach ($initialSites as $s) {
+                                if ($s['id'] == $initialSiteId && !empty($s['doors'])) {
+                                    $initialDoors = $s['doors'];
+                                    break;
+                                }
+                            }
+                            $initialDoorId = old('door_id', $contract->door_id);
+                        @endphp
+                        <select class="form-select no-select2" name="site_id" id="siteSelect" onchange="loadDoors()">
+                            <option value="">{{ count($initialSites) ? 'Select site' : 'Select a customer first' }}</option>
+                            @foreach($initialSites as $s)
+                                <option value="{{ $s['id'] }}" @selected($initialSiteId == $s['id'])>{{ $s['name'] }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-md-12">
                         <label class="form-label">Door / Location <span class="text-muted" style="font-weight:400;">(Optional - Select door for this contract)</span></label>
-                        <select class="form-select" name="door_id" id="doorSelect">
-                            <option value="">Select a site first</option>
+                        <select class="form-select no-select2" name="door_id" id="doorSelect">
+                            <option value="">{{ count($initialDoors) ? 'Select door (optional)' : 'Select a site first' }}</option>
+                            @foreach($initialDoors as $d)
+                                <option value="{{ $d['id'] }}" @selected($initialDoorId == $d['id'])>{{ $d['name'] }}</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="col-md-6">
@@ -482,12 +502,16 @@
             });
         }
 
-        function updateSitesDropdown(customerName, regionId = null) {
-            const customer = Object.values(customerMap).find(c => c.n === customerName);
-            if (!customer) return;
+        function syncSelect2(el) {
+            if (window.jQuery && $(el).hasClass('select2-hidden-accessible')) {
+                $(el).trigger('change.select2');
+            }
+        }
 
-            const customerId = Object.keys(customerMap).find(key => customerMap[key].n === customerName);
-            const sites = customerSites[customerId] || [];
+        function updateSitesDropdown(customerName, regionId = null, selectedSiteId = null) {
+            const customerId = Object.keys(customerMap).find(key => customerMap[key].n === customerName)
+                || @json($contract->customer_id);
+            const sites = customerId ? (customerSites[customerId] || []) : [];
 
             siteSelect.innerHTML = '<option value="">Select site</option>';
             doorSelect.innerHTML = '<option value="">Select a site first</option>';
@@ -498,33 +522,34 @@
                 option.text = 'No sites available for this customer. Add a site first.';
                 option.disabled = true;
                 siteSelect.appendChild(option);
+                syncSelect2(siteSelect);
+                syncSelect2(doorSelect);
                 return;
             }
 
+            let listToRender = sites;
             if (regionId) {
                 const filteredSites = sites.filter(s => s.region_id == regionId);
-                if (filteredSites.length === 0) {
-                    const option = document.createElement('option');
-                    option.value = '';
-                    option.text = 'No sites available for this region';
-                    option.disabled = true;
-                    siteSelect.appendChild(option);
-                } else {
-                    filteredSites.forEach(site => {
-                        const option = document.createElement('option');
-                        option.value = site.id;
-                        option.text = site.name;
-                        siteSelect.appendChild(option);
-                    });
+                if (filteredSites.length > 0) {
+                    listToRender = filteredSites;
                 }
-            } else {
-                sites.forEach(site => {
-                    const option = document.createElement('option');
-                    option.value = site.id;
-                    option.text = site.name;
-                    siteSelect.appendChild(option);
-                });
             }
+
+            listToRender.forEach(site => {
+                const option = document.createElement('option');
+                option.value = site.id;
+                option.text = site.name;
+                if (selectedSiteId && String(site.id) === String(selectedSiteId)) {
+                    option.selected = true;
+                }
+                siteSelect.appendChild(option);
+            });
+
+            if (selectedSiteId) {
+                siteSelect.value = String(selectedSiteId);
+            }
+            syncSelect2(siteSelect);
+            syncSelect2(doorSelect);
         }
 
         function loadDoors() {
@@ -602,23 +627,20 @@
 
         $(document).ready(function() {
             // Initialize with current contract values
-            const currentCustomerName = '{{ $contract->customer_name }}';
-            const currentRegionId = '{{ $contract->region_id }}';
-            const currentSiteId = '{{ $contract->site_id }}';
-            const currentDoorId = '{{ $contract->door_id }}';
+            const currentCustomerName = @json(old('customer_name', $contract->customer_name));
+            const currentRegionId = @json(old('region_id', $contract->region_id));
+            const currentSiteId = @json(old('site_id', $contract->site_id));
+            const currentDoorId = @json(old('door_id', $contract->door_id));
 
             if (currentCustomerName) {
-                updateSitesDropdown(currentCustomerName, currentRegionId);
+                updateSitesDropdown(currentCustomerName, currentRegionId, currentSiteId);
                 if (currentSiteId) {
-                    setTimeout(() => {
-                        siteSelect.value = currentSiteId;
-                        loadDoors();
-                        if (currentDoorId) {
-                            setTimeout(() => {
-                                doorSelect.value = currentDoorId;
-                            }, 100);
-                        }
-                    }, 100);
+                    siteSelect.value = String(currentSiteId);
+                    loadDoors();
+                    if (currentDoorId) {
+                        doorSelect.value = String(currentDoorId);
+                        syncSelect2(doorSelect);
+                    }
                 }
             }
 
