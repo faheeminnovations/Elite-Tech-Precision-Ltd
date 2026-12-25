@@ -191,7 +191,7 @@ class QuickEntryController extends Controller
             if ($actionType === 'contract') {
                 $startDate = $request->input('start_date');
                 $frequency = $request->input('frequency', '6 Monthly');
-                $nextPpmDue = $request->input('next_ppm_due');
+                $nextPpmDue = $request->input('next_ppm_due') ?: $request->input('custom_ppm_date');
 
                 if (! $nextPpmDue && $startDate) {
                     $base = Carbon::parse($startDate);
@@ -205,6 +205,21 @@ class QuickEntryController extends Controller
 
                 $mailingEnabled = $request->boolean('mailing_enabled');
                 $mailingFreq = $mailingEnabled ? ($request->input('mailing_frequency') ?: 'monthly') : null;
+                if ($mailingFreq === 'none') {
+                    $mailingFreq = null;
+                }
+
+                $nextEmailDue = $request->input('custom_reminder_date');
+                if ($mailingFreq && ! $nextEmailDue) {
+                    $nextEmailDue = match ($mailingFreq) {
+                        'daily' => now()->addDay(),
+                        'weekly' => now()->addWeek(),
+                        'monthly' => now()->addMonth(),
+                        'quarterly' => now()->addMonths(3),
+                        'yearly' => now()->addYear(),
+                        default => null,
+                    };
+                }
 
                 $contract = Contract::create([
                     'region_id' => $region->id,
@@ -220,7 +235,8 @@ class QuickEntryController extends Controller
                     'expiry_date' => $request->input('expiry_date'),
                     'frequency' => $frequency,
                     'next_ppm_due' => $nextPpmDue,
-                    'mailing_frequency' => $mailingFreq === 'none' ? null : $mailingFreq,
+                    'mailing_frequency' => $mailingFreq,
+                    'next_email_due' => $nextEmailDue,
                     'status' => 'active',
                     'customer_contact' => $site->contact_person ?: $customer->phone,
                     'customer_email' => $site->email ?: $customer->email,
