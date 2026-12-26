@@ -47,7 +47,11 @@ class SendMailingNotificationJob implements ShouldQueue
         }
 
         if (!$recipientEmail) {
-            $this->logNotification('failed', 'No recipient email found');
+            // Skip logging null recipient_email (column is NOT NULL) to avoid crashing the cron every minute
+            \Illuminate\Support\Facades\Log::warning('Skipping mailing notification: no recipient email found', [
+                'type' => $this->type,
+                'notifiable_id' => $this->notifiable->id,
+            ]);
             return;
         }
 
