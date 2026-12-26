@@ -20,12 +20,12 @@ class CustomerRequest extends FormRequest
         $customer = $this->route('customer');
         $customerId = ($customer && is_object($customer)) ? $customer->id : (is_numeric($customer) ? $customer : null);
 
-        // Email validation with unique constraint
+        // Email validation with unique constraint (matches DB customers_email_unique index, including soft-deleted rows)
         $emailRule = ['nullable', 'email', 'max:255'];
         if ($customerId) {
-            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->ignore($customerId)->whereNull('deleted_at');
+            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->ignore($customerId);
         } else {
-            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->whereNull('deleted_at');
+            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email');
         }
 
         // Job Ref validation with unique constraint
