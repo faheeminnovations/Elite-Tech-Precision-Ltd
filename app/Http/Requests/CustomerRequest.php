@@ -20,28 +20,28 @@ class CustomerRequest extends FormRequest
         $customer = $this->route('customer');
         $customerId = ($customer && is_object($customer)) ? $customer->id : (is_numeric($customer) ? $customer : null);
 
-        // Email validation with unique constraint (matches DB customers_email_unique index, including soft-deleted rows)
+        // Email validation with unique constraint (ignores soft-deleted rows)
         $emailRule = ['nullable', 'email', 'max:255'];
         if ($customerId) {
-            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->ignore($customerId);
+            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->ignore($customerId)->whereNull('deleted_at');
         } else {
-            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email');
+            $emailRule[] = \Illuminate\Validation\Rule::unique('customers', 'email')->whereNull('deleted_at');
         }
 
-        // Job Ref validation with unique constraint
+        // Job Ref validation with unique constraint (ignores soft-deleted rows)
         $jobRefRule = ['nullable', 'string', 'max:100'];
         if ($customerId) {
-            $jobRefRule[] = 'unique:customers,job_ref,' . $customerId;
+            $jobRefRule[] = \Illuminate\Validation\Rule::unique('customers', 'job_ref')->ignore($customerId)->whereNull('deleted_at');
         } else {
-            $jobRefRule[] = 'unique:customers,job_ref';
+            $jobRefRule[] = \Illuminate\Validation\Rule::unique('customers', 'job_ref')->whereNull('deleted_at');
         }
 
-        // Phone validation with unique constraint
+        // Phone validation with unique constraint (ignores soft-deleted rows)
         $phoneRule = ['nullable', 'string', 'max:50', 'regex:/^[0-9+\-\s()]*$/'];
         if ($customerId) {
-            $phoneRule[] = 'unique:customers,phone,' . $customerId;
+            $phoneRule[] = \Illuminate\Validation\Rule::unique('customers', 'phone')->ignore($customerId)->whereNull('deleted_at');
         } else {
-            $phoneRule[] = 'unique:customers,phone';
+            $phoneRule[] = \Illuminate\Validation\Rule::unique('customers', 'phone')->whereNull('deleted_at');
         }
 
         return [
