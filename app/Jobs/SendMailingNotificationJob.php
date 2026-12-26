@@ -73,10 +73,12 @@ class SendMailingNotificationJob implements ShouldQueue
         try {
             Mail::to($recipientEmail)->send(new $mailClass($this->notifiable));
 
-            // Update last_email_sent and calculate next_email_due
+            // Update last_email_sent and calculate next_email_due (keep custom date/time visible in Edit instead of clearing to null)
             $this->notifiable->update([
                 'last_email_sent' => Carbon::now(),
-                'next_email_due' => $this->calculateNextEmailDue($this->notifiable->mailing_frequency),
+                'next_email_due' => $this->notifiable->mailing_frequency === 'custom'
+                    ? $this->notifiable->next_email_due
+                    : $this->calculateNextEmailDue($this->notifiable->mailing_frequency),
             ]);
 
             $this->logNotification('sent', null);
