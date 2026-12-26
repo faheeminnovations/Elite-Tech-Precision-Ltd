@@ -71,7 +71,20 @@ class SendMailingNotificationJob implements ShouldQueue
         }
 
         try {
-            Mail::to($recipientEmail)->send(new $mailClass($this->notifiable));
+            $mailer = Mail::to($recipientEmail);
+
+            // CC configured internal/sales/info team emails (comma-separated in INTERNAL_REMINDER_EMAIL or MAIL_NOTIFICATION_ADDRESS)
+            $internalRaw = config('app.internal_reminder_email') ?: env('MAIL_NOTIFICATION_ADDRESS', '');
+            $ccEmails = array_values(array_filter(
+                array_map('trim', explode(',', (string) $internalRaw)),
+                fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) && strcasecmp($email, $recipientEmail) !== 0
+            ));
+
+            if (!empty($ccEmails)) {
+                $mailer->cc($ccEmails);
+            }
+
+            $mailer->send(new $mailClass($this->notifiable));
 
             // Update last_email_sent and calculate next_email_due (keep custom date/time visible in Edit instead of clearing to null)
             $this->notifiable->update([
