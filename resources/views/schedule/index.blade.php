@@ -239,7 +239,7 @@
                                         </button>
                                     </form>
                                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-2"
-                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d\TH:i') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js($contract->status ?? 'active'))"
+                                        onclick="openScheduleEditModal({{ $contract->id }}, @js($contract->contract_ref), @js($contract->frequency ?? '6 Monthly'), @js(optional($contract->next_ppm_due)->format('Y-m-d\TH:i') ?? ''), {{ !empty($contract->mailing_frequency) ? 'true' : 'false' }}, @js($contract->mailing_frequency ?? 'monthly'), @js(optional($contract->next_email_due)->format('Y-m-d\TH:i') ?? ''), @js($contract->status ?? 'active'))"
                                         title="Edit PPM & Reminder Schedule">
                                         <i class="bi bi-pencil"></i> Edit
                                     </button>
@@ -461,13 +461,14 @@ function toggleCustomReminder(selectId, wrapId) {
     wrap.style.display = sel.value === 'custom' ? 'block' : 'none';
 }
 
-function openScheduleEditModal(id, ref, freq, due, mailingEnabled, mailingFreq, status) {
+function openScheduleEditModal(id, ref, freq, due, mailingEnabled, mailingFreq, nextEmailDue, status) {
     document.getElementById('scheduleEditForm').action = "{{ url('/contracts') }}/" + id;
     document.getElementById('seRef').textContent = ref || '';
     document.getElementById('seFreq').value = freq || '6 Monthly';
     document.getElementById('seDue').value = due || '';
     document.getElementById('seMailingEnabled').checked = !!mailingEnabled;
     document.getElementById('seMailingFreq').value = mailingFreq || 'monthly';
+    document.getElementById('seNextEmailDue').value = nextEmailDue || '';
     document.getElementById('seStatus').value = status || 'active';
     toggleCustomReminder('seMailingFreq', 'seCustomEmailDueWrap');
     new bootstrap.Modal(document.getElementById('scheduleEditModal')).show();
