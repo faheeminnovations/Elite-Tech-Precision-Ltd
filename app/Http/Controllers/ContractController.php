@@ -178,8 +178,7 @@ class ContractController extends Controller
             $validated['mailing_frequency'] = null;
             $validated['next_email_due'] = null;
         } elseif (!empty($validated['mailing_frequency']) && $validated['mailing_frequency'] !== 'none') {
-            $nextPpmChanged = array_key_exists('next_ppm_due', $validated) && (string) $validated['next_ppm_due'] !== (string) optional($contract->next_ppm_due)->format('Y-m-d');
-            if (empty($validated['next_email_due']) || $nextPpmChanged) {
+            if ($validated['mailing_frequency'] !== 'custom' && empty($validated['next_email_due'])) {
                 $validated['next_email_due'] = $this->calculateNextEmailDate($validated['mailing_frequency']) ?? $contract->next_email_due;
             }
         } elseif (isset($validated['mailing_frequency']) && $validated['mailing_frequency'] === 'none') {
