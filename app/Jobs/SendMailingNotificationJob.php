@@ -73,12 +73,23 @@ class SendMailingNotificationJob implements ShouldQueue
         try {
             $mailer = Mail::to($recipientEmail);
 
-            // CC configured internal/sales/info team emails (comma-separated in INTERNAL_REMINDER_EMAIL or MAIL_NOTIFICATION_ADDRESS)
-            $internalRaw = config('app.internal_reminder_email') ?: env('MAIL_NOTIFICATION_ADDRESS', '');
-            $ccEmails = array_values(array_filter(
-                array_map('trim', explode(',', (string) $internalRaw)),
-                fn ($email) => filter_var($email, FILTER_VALIDATE_EMAIL) && strcasecmp($email, $recipientEmail) !== 0
-            ));
+            // CC both internal reminder inbox AND configured reminder/sales emails (supports comma-separated lists)
+            $combinedRaw = implode(',', array_filter([
+                (string) config('app.internal_reminder_email', ''),
+                (string) env('MAIL_NOTIFICATION_ADDRESS', ''),
+            ]));
+            $ccEmails = [];
+            foreach (explode(',', $combinedRaw) as $rawEmail) {
+                $email = trim($rawEmail);
+                if (
+                    $email !== ''
+                    && filter_var($email, FILTER_VALIDATE_EMAIL)
+                    && strcasecmp($email, $recipientEmail) !== 0
+                    && !in_array(strtolower($email), array_map('strtolower', $ccEmails), true)
+                ) {
+                    $ccEmails[] = $email;
+                }
+            }
 
             if (!empty($ccEmails)) {
                 $mailer->cc($ccEmails);
