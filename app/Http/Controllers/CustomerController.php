@@ -157,13 +157,25 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function show(Customer $customer): View
+    public function show($customer): View|RedirectResponse
     {
+        $customer = Customer::find($customer);
+        if (! $customer) {
+            return redirect()->route('customers.index')
+                ->with('error', 'This customer does not exist or has been deleted.');
+        }
+
         return view('customers.show', compact('customer'));
     }
 
-    public function edit(Customer $customer): View
+    public function edit($customer): View|RedirectResponse
     {
+        $customer = Customer::find($customer);
+        if (! $customer) {
+            return redirect()->route('customers.index')
+                ->with('error', 'This customer does not exist or has been deleted.');
+        }
+
         return view('customers.edit', compact('customer'));
     }
 
