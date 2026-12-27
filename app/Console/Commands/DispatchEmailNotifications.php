@@ -26,8 +26,9 @@ class DispatchEmailNotifications extends Command
 
         DB::beginTransaction();
         try {
-            // Dispatch contract emails
-            $contracts = Contract::where('mailing_frequency', '!=', null)
+            // Dispatch contract emails (exclude soft-deleted customers)
+            $contracts = Contract::whereHas('customer')
+                ->where('mailing_frequency', '!=', null)
                 ->where('mailing_frequency', '!=', '')
                 ->where(function ($query) use ($now) {
                     $query->whereNull('next_email_due')
@@ -57,8 +58,9 @@ class DispatchEmailNotifications extends Command
                 }
             }
 
-            // Dispatch service emails
-            $services = Service::where('mailing_frequency', '!=', null)
+            // Dispatch service emails (exclude soft-deleted customers)
+            $services = Service::whereHas('customer')
+                ->where('mailing_frequency', '!=', null)
                 ->where('mailing_frequency', '!=', '')
                 ->where(function ($query) use ($now) {
                     $query->whereNull('next_email_due')

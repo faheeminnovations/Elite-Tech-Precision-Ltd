@@ -35,6 +35,7 @@ class SendEliteFlowReminders extends Command
         // 1. PPM Reminders (customer_ppm_reminder / internal_ppm_reminder)
         if (EmailNotificationSetting::isEnabled('customer_ppm_reminder') || EmailNotificationSetting::isEnabled('internal_ppm_reminder')) {
             $contracts = Contract::with(['customer', 'site', 'region'])
+                ->whereHas('customer')
                 ->whereNotNull('next_ppm_due')
                 ->whereDate('next_ppm_due', '<=', $today->copy()->addDays(30))
                 ->where(function ($q) use ($today) {
@@ -113,6 +114,7 @@ class SendEliteFlowReminders extends Command
         // 2. Contract Expiry Reminders
         if (EmailNotificationSetting::isEnabled('contract_expiry_reminder')) {
             $expiring = Contract::with(['customer', 'site'])
+                ->whereHas('customer')
                 ->whereNotNull('expiry_date')
                 ->whereDate('expiry_date', '<=', $today->copy()->addDays(30))
                 ->whereDate('expiry_date', '>=', $today)
@@ -141,6 +143,7 @@ class SendEliteFlowReminders extends Command
         // 3. Overdue Contract Reminders
         if (EmailNotificationSetting::isEnabled('overdue_contract_reminder')) {
             $overdue = Contract::with(['customer', 'site'])
+                ->whereHas('customer')
                 ->whereNotNull('next_ppm_due')
                 ->whereDate('next_ppm_due', '<', $today)
                 ->where(function ($q) use ($today) {
@@ -168,6 +171,7 @@ class SendEliteFlowReminders extends Command
         // 4. Service Due Reminders
         if (EmailNotificationSetting::isEnabled('service_due_reminder')) {
             $services = Service::with(['customer', 'site', 'engineer'])
+                ->whereHas('customer')
                 ->whereNotNull('visit_date')
                 ->whereDate('visit_date', '<=', $today->copy()->addDays(7))
                 ->where('status', 'scheduled')
@@ -203,6 +207,22 @@ class SendEliteFlowReminders extends Command
                 ->get();
 
             foreach ($pendingResponses as $resp) {
+                // Skip deleted customers or deleted contracts
+                if (! $resp->customer || $resp->customer->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                if ($resp->contract && $resp->contract->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                // Skip outdated/rescheduled PPM due dates (only send for the latest schedule)
+                if ($resp->contract && $resp->ppm_due && $resp->contract->next_ppm_due
+                    && $resp->ppm_due->toDateString() !== $resp->contract->next_ppm_due->toDateString()) {
+                    $skipped++;
+                    continue;
+                }
+
                 $recipient = $resp->site?->email ?: $resp->customer?->email ?: $resp->contract?->customer_email;
                 if (! $recipient) {
                     $skipped++;

@@ -36,13 +36,15 @@ class SendPPMReminders extends Command
         $today = Carbon::today();
         $thirtyDaysFromNow = Carbon::today()->addDays(31);
         
-        // Get overdue PPMs
-        $overdueContracts = Contract::where('next_ppm_due', '<', $today)
+        // Get overdue PPMs (exclude soft-deleted customers)
+        $overdueContracts = Contract::whereHas('customer')
+            ->where('next_ppm_due', '<', $today)
             ->where('status', 'active')
             ->get();
             
-        // Get PPMs due within 30 days
-        $upcomingContracts = Contract::where('next_ppm_due', '>=', $today)
+        // Get PPMs due within 30 days (exclude soft-deleted customers)
+        $upcomingContracts = Contract::whereHas('customer')
+            ->where('next_ppm_due', '>=', $today)
             ->where('next_ppm_due', '<=', $thirtyDaysFromNow)
             ->where('status', 'active')
             ->get();
@@ -70,6 +72,9 @@ class SendPPMReminders extends Command
         // Send overdue PPM reminders
         foreach ($overdueContracts as $contract) {
             $customer = Customer::find($contract->customer_id);
+            if (! $customer) {
+                continue;
+            }
             $overdueDays = $today->diffInDays($contract->next_ppm_due);
             
             // Send internal reminder
@@ -96,6 +101,9 @@ class SendPPMReminders extends Command
         // Send upcoming PPM reminders
         foreach ($upcomingContracts as $contract) {
             $customer = Customer::find($contract->customer_id);
+            if (! $customer) {
+                continue;
+            }
             $daysUntilDue = $contract->next_ppm_due->diffInDays($today);
             
             // Send internal reminder

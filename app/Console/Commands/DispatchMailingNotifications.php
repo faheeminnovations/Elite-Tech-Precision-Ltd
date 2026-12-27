@@ -45,8 +45,9 @@ class DispatchMailingNotifications extends Command
             }
         }
 
-        // Process contracts
-        $contracts = Contract::whereNotNull('mailing_frequency')
+        // Process contracts (exclude soft-deleted customers)
+        $contracts = Contract::whereHas('customer')
+            ->whereNotNull('mailing_frequency')
             ->whereNotNull('next_email_due')
             ->where('next_email_due', '<=', Carbon::now())
             ->get();
@@ -65,8 +66,9 @@ class DispatchMailingNotifications extends Command
             }
         }
 
-        // Process services
-        $services = Service::whereNotNull('mailing_frequency')
+        // Process services (exclude soft-deleted customers)
+        $services = Service::whereHas('customer')
+            ->whereNotNull('mailing_frequency')
             ->whereNotNull('next_email_due')
             ->where('next_email_due', '<=', Carbon::now())
             ->where(function ($query) {

@@ -66,6 +66,16 @@ class SendCustomerResponseReminders extends Command
         foreach ($pendingResponses as $response) {
             $contract = Contract::where('job_ref', $response->job_ref)->first();
             $customer = $contract ? Customer::find($contract->customer_id) : null;
+
+            // Skip deleted customers or deleted contracts
+            if (! $customer) {
+                continue;
+            }
+            // Skip outdated/rescheduled PPM due dates (only send for the latest schedule)
+            if ($contract && $response->ppm_due && $contract->next_ppm_due
+                && $response->ppm_due->toDateString() !== $contract->next_ppm_due->toDateString()) {
+                continue;
+            }
             
             try {
                 foreach ($internalEmails as $email) {
@@ -81,6 +91,9 @@ class SendCustomerResponseReminders extends Command
         foreach ($acceptedResponses as $response) {
             $contract = Contract::where('job_ref', $response->job_ref)->first();
             $customer = $contract ? Customer::find($contract->customer_id) : null;
+            if (! $customer) {
+                continue;
+            }
             
             try {
                 foreach ($internalEmails as $email) {
@@ -96,6 +109,9 @@ class SendCustomerResponseReminders extends Command
         foreach ($declinedResponses as $response) {
             $contract = Contract::where('job_ref', $response->job_ref)->first();
             $customer = $contract ? Customer::find($contract->customer_id) : null;
+            if (! $customer) {
+                continue;
+            }
             
             try {
                 foreach ($internalEmails as $email) {

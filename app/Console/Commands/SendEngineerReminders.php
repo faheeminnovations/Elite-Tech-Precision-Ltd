@@ -37,18 +37,21 @@ class SendEngineerReminders extends Command
         $today = Carbon::today();
         $tomorrow = Carbon::tomorrow();
         
-        // Get services scheduled for today
-        $todayServices = Service::whereDate('visit_date', $today)
+        // Get services scheduled for today (exclude soft-deleted customers)
+        $todayServices = Service::whereHas('customer')
+            ->whereDate('visit_date', $today)
             ->where('status', 'scheduled')
             ->get();
             
-        // Get services scheduled for tomorrow
-        $tomorrowServices = Service::whereDate('visit_date', $tomorrow)
+        // Get services scheduled for tomorrow (exclude soft-deleted customers)
+        $tomorrowServices = Service::whereHas('customer')
+            ->whereDate('visit_date', $tomorrow)
             ->where('status', 'scheduled')
             ->get();
         
-        // Get services scheduled within next 7 days
-        $weekServices = Service::where('visit_date', '>=', $today)
+        // Get services scheduled within next 7 days (exclude soft-deleted customers)
+        $weekServices = Service::whereHas('customer')
+            ->where('visit_date', '>=', $today)
             ->where('visit_date', '<=', Carbon::today()->addDays(7))
             ->where('status', 'scheduled')
             ->get();
