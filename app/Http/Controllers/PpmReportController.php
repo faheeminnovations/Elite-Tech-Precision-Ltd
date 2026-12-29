@@ -20,7 +20,7 @@ class PpmReportController extends Controller
             'engineer_name' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:completed,attended_not_completed'],
             'summary' => ['nullable', 'string', 'max:5000'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:10240'],
         ]);
 
         $data = [

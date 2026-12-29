@@ -339,7 +339,18 @@
             <span class="badge bg-success-subtle text-success">{{ $ppmReports->count() }} Report(s)</span>
         </div>
         <div class="p-3">
-            <form action="{{ route('customers.ppm-reports.store', $customer) }}" method="POST" enctype="multipart/form-data" class="border rounded-3 p-3 bg-light mb-3">
+            @if($errors->any())
+                <div class="alert alert-danger border-0 rounded-3 small mb-3">
+                    <div class="fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>Please fix the following:</div>
+                    <ul class="mb-0 ps-3">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form id="ppmReportForm" action="{{ route('customers.ppm-reports.store', $customer) }}" method="POST" enctype="multipart/form-data" class="border rounded-3 p-3 bg-light mb-3">
                 @csrf
                 <div class="row g-2">
                     <div class="col-md-3">
@@ -362,34 +373,57 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold mb-1">Completed Date <span class="text-danger">*</span></label>
-                        <input type="date" name="completed_date" class="form-control form-control-sm" value="{{ now()->toDateString() }}" required>
+                        <input type="date" name="completed_date" class="form-control form-control-sm" value="{{ old('completed_date', now()->toDateString()) }}" required>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold mb-1">Status <span class="text-danger">*</span></label>
                         <select name="status" class="form-select form-select-sm" required>
-                            <option value="completed">Completed</option>
-                            <option value="attended_not_completed">Attended but Not Completed</option>
+                            <option value="completed" @selected(old('status') === 'completed')>Completed</option>
+                            <option value="attended_not_completed" @selected(old('status') === 'attended_not_completed')>Attended but Not Completed</option>
                         </select>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label class="form-label small fw-semibold mb-1">Engineer Name</label>
-                        <input type="text" name="engineer_name" class="form-control form-control-sm" placeholder="e.g. Iacov Boldurean">
+                        <input type="text" name="engineer_name" value="{{ old('engineer_name') }}" class="form-control form-control-sm" placeholder="e.g. Iacov Boldurean">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label small fw-semibold mb-1">Attachment (PDF / Image / Doc)</label>
-                        <input type="file" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1">Attachment (PDF / Image / Doc / TXT / Excel)</label>
+                        <input type="file" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-12">
                         <label class="form-label small fw-semibold mb-1">Summary / Notes</label>
-                        <input type="text" name="summary" class="form-control form-control-sm" placeholder="Brief summary of work completed...">
+                        <div class="border rounded-2 bg-white overflow-hidden">
+                            <div class="d-flex flex-wrap gap-1 p-1 border-bottom bg-light">
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fw-bold" onclick="ppmFmt('bold')" title="Bold">B</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 fst-italic" onclick="ppmFmt('italic')" title="Italic">I</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 text-decoration-underline" onclick="ppmFmt('underline')" title="Underline">U</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="ppmFmt('insertUnorderedList')" title="Bullet List"><i class="bi bi-list-ul"></i></button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="ppmFmt('removeFormat')" title="Clear Formatting"><i class="bi bi-eraser"></i></button>
+                            </div>
+                            <div id="ppmSummaryEditor" contenteditable="true"
+                                 style="min-height: 120px; max-height: 300px; overflow-y: auto; padding: 0.6rem 0.75rem; font-size: 0.875rem; outline: none;"
+                                 placeholder="Write detailed summary or notes of work completed...">{!! old('summary') !!}</div>
+                        </div>
+                        <textarea name="summary" id="ppmSummaryInput" class="d-none">{{ old('summary') }}</textarea>
                     </div>
                 </div>
-                <div class="mt-2 text-end">
-                    <button type="submit" class="btn btn-success btn-sm fw-semibold px-3">
+                <div class="mt-3 text-end">
+                    <button type="submit" class="btn btn-success btn-sm fw-semibold px-4">
                         <i class="bi bi-upload me-1"></i>Save PPM Report
                     </button>
                 </div>
             </form>
+            <script>
+                function ppmFmt(cmd) {
+                    const editor = document.getElementById('ppmSummaryEditor');
+                    editor.focus();
+                    document.execCommand(cmd, false, null);
+                    document.getElementById('ppmSummaryInput').value = editor.innerHTML;
+                }
+                document.getElementById('ppmReportForm')?.addEventListener('submit', function () {
+                    document.getElementById('ppmSummaryInput').value = document.getElementById('ppmSummaryEditor').innerHTML;
+                });
+            </script>
 
             @if($ppmReports->isNotEmpty())
                 <div class="table-responsive">
@@ -418,7 +452,7 @@
                                             {{ $report->status === 'completed' ? 'Completed' : 'Attended / Not Completed' }}
                                         </span>
                                     </td>
-                                    <td>{{ $report->summary ?: '—' }}</td>
+                                    <td>{!! $report->summary ? strip_tags($report->summary, '<b><strong><i><em><u><ul><ol><li><br><p><div>') : '—' !!}</td>
                                     <td>
                                         @if($report->attachment_path)
                                             <a href="{{ route('ppm-reports.download', $report) }}" class="btn btn-outline-primary btn-sm py-0 px-2">
