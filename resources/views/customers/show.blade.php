@@ -639,26 +639,9 @@
                     </div>
                     <div class="modal-body">
                         <div id="quickAddContractError" class="alert alert-danger py-1 px-2 small d-none"></div>
-                        <div class="mb-2">
+                        <div class="mb-0">
                             <label class="form-label small fw-semibold mb-1">Contract Ref <span class="text-danger">*</span></label>
                             <input type="text" id="qaContractRef" class="form-control form-control-sm" placeholder="e.g. CNT-12345" required>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label small fw-semibold mb-1">Site <span class="text-muted">(Optional)</span></label>
-                            <select id="qaContractSite" class="form-select form-select-sm">
-                                <option value="">All / General</option>
-                                @foreach($sites as $s)
-                                    <option value="{{ $s->id }}">{{ $s->site_name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="mb-2">
-                            <label class="form-label small fw-semibold mb-1">Frequency <span class="text-muted">(Optional)</span></label>
-                            <input type="text" id="qaContractFreq" class="form-control form-control-sm" value="Custom Date" placeholder="e.g. 6 Months, Annual">
-                        </div>
-                        <div class="mb-0">
-                            <label class="form-label small fw-semibold mb-1">Next PPM Due <span class="text-muted">(Optional)</span></label>
-                            <input type="date" id="qaContractDue" class="form-control form-control-sm">
                         </div>
                     </div>
                     <div class="modal-footer py-2">
@@ -727,10 +710,7 @@
                     },
                     body: JSON.stringify({
                         customer_id: {{ $customer->id }},
-                        site_id: document.getElementById('qaContractSite').value || null,
                         contract_ref: document.getElementById('qaContractRef').value.trim(),
-                        frequency: document.getElementById('qaContractFreq').value.trim() || 'Custom Date',
-                        next_ppm_due: document.getElementById('qaContractDue').value || null,
                     })
                 });
                 const data = await res.json();
@@ -745,7 +725,6 @@
                     opt.selected = true;
                     select.appendChild(opt);
                     this.reset();
-                    document.getElementById('qaContractFreq').value = 'Custom Date';
                     bootstrap.Modal.getInstance(document.getElementById('quickAddContractModal'))?.hide();
                 }
             } catch (err) {
