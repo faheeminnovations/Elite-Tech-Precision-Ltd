@@ -12,6 +12,7 @@
         'responses.contract',
         'ppmReports.site',
         'ppmReports.contract',
+        'ppmReports.attachments',
     ]);
     $sites = $customer->customerSites;
     $totalDoors = $sites->sum(fn ($s) => $s->doors->count());
@@ -392,8 +393,8 @@
                         <input type="text" name="engineer_name" value="{{ old('engineer_name') }}" class="form-control form-control-sm" placeholder="e.g. Iacov Boldurean">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small fw-semibold mb-1">Attachment (PDF / Image / Doc / TXT / Excel)</label>
-                        <input type="file" id="ppmAttachmentInput" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                        <label class="form-label small fw-semibold mb-1">Attachments (Multiple PDF / Image / Doc / TXT / Excel)</label>
+                        <input type="file" id="ppmAttachmentInput" name="attachments[]" multiple class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
                         <input type="hidden" name="attachment_base64" id="ppmAttachmentBase64">
                         <input type="hidden" name="attachment_original_name" id="ppmAttachmentName">
                     </div>
@@ -475,13 +476,21 @@
                                     </td>
                                     <td>{!! $report->summary ? strip_tags($report->summary, '<b><strong><i><em><u><ul><ol><li><br><p><div>') : '—' !!}</td>
                                     <td>
-                                        @if($report->attachment_path)
-                                            <a href="{{ route('ppm-reports.download', $report) }}" class="btn btn-outline-primary btn-sm py-0 px-2">
-                                                <i class="bi bi-paperclip me-1"></i>{{ \Illuminate\Support\Str::limit($report->attachment_name ?: 'Download', 24) }}
-                                            </a>
-                                        @else
-                                            <span class="text-muted">None</span>
-                                        @endif
+                                        <div class="d-flex flex-column gap-1">
+                                            @if($report->attachment_path)
+                                                <a href="{{ route('ppm-reports.download', $report) }}" class="btn btn-outline-primary btn-sm py-0 px-2 text-start">
+                                                    <i class="bi bi-paperclip me-1"></i>{{ \Illuminate\Support\Str::limit($report->attachment_name ?: 'Download', 24) }}
+                                                </a>
+                                            @endif
+                                            @foreach($report->attachments as $att)
+                                                <a href="{{ route('ppm-reports.attachments.download', $att) }}" class="btn btn-outline-primary btn-sm py-0 px-2 text-start">
+                                                    <i class="bi bi-paperclip me-1"></i>{{ \Illuminate\Support\Str::limit($att->file_name, 24) }}
+                                                </a>
+                                            @endforeach
+                                            @if(! $report->attachment_path && $report->attachments->isEmpty())
+                                                <span class="text-muted">None</span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="text-end text-nowrap">
                                         <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1"
@@ -557,11 +566,20 @@
                                     <input type="text" name="engineer_name" class="form-control form-control-sm" value="{{ $report->engineer_name }}">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold mb-1">Replace / Add Attachment</label>
-                                    <input type="file" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
-                                    @if($report->attachment_path)
-                                        <div class="small mt-1">
-                                            Current: <a href="{{ route('ppm-reports.download', $report) }}">{{ $report->attachment_name ?: 'Download' }}</a>
+                                    <label class="form-label small fw-semibold mb-1">Add More Attachments (Multiple)</label>
+                                    <input type="file" name="attachments[]" multiple class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                                    @if($report->attachment_path || $report->attachments->isNotEmpty())
+                                        <div class="d-flex flex-wrap gap-1 mt-1">
+                                            @if($report->attachment_path)
+                                                <a href="{{ route('ppm-reports.download', $report) }}" class="badge bg-primary-subtle text-primary text-decoration-none">
+                                                    <i class="bi bi-paperclip"></i> {{ \Illuminate\Support\Str::limit($report->attachment_name ?: 'Download', 20) }}
+                                                </a>
+                                            @endif
+                                            @foreach($report->attachments as $att)
+                                                <a href="{{ route('ppm-reports.attachments.download', $att) }}" class="badge bg-primary-subtle text-primary text-decoration-none">
+                                                    <i class="bi bi-paperclip"></i> {{ \Illuminate\Support\Str::limit($att->file_name, 20) }}
+                                                </a>
+                                            @endforeach
                                         </div>
                                     @endif
                                 </div>

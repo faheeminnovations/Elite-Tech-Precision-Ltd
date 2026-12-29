@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Customer;
 use App\Models\PpmReport;
+use App\Models\PpmReportAttachment;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -83,9 +84,18 @@ class PpmReportController extends Controller
         }
 
         $report = PpmReport::create($data);
+        $uploadedCount = $this->saveMultipleAttachments($request, $report);
 
-        $msg = $report->attachment_name
-            ? "PPM report saved with attachment: {$report->attachment_name}"
+        $names = [];
+        if ($report->attachment_name) {
+            $names[] = $report->attachment_name;
+        }
+        if ($uploadedCount > 0) {
+            $names[] = "{$uploadedCount} file(s)";
+        }
+
+        $msg = ! empty($names)
+            ? 'PPM report saved with attachment: ' . implode(', ', $names)
             : 'PPM report saved (no file was attached/received by server — FILES=' . json_encode(array_keys($_FILES)) . ', err=' . ($_FILES['attachment']['error'] ?? 'none') . ').';
 
         return redirect()
@@ -149,10 +159,69 @@ class PpmReportController extends Controller
         }
 
         $ppmReport->update($data);
+        $this->saveMultipleAttachments($request, $ppmReport);
 
         return redirect()
             ->to(route('customers.show', $ppmReport->customer_id) . '#ppm-reports')
             ->with('success', 'PPM report updated successfully.');
+    }
+
+    public function downloadAttachment(PpmReportAttachment $attachment)
+    {
+        $fullPath = storage_path('app/public/' . $attachment->file_path);
+        if (! file_exists($fullPath)) {
+            return back()->with('error', 'Attachment file not found.');
+        }
+
+        return response()->download($fullPath, $attachment->file_name ?: basename($fullPath));
+    }
+
+    public function destroyAttachment(PpmReportAttachment $attachment): RedirectResponse
+    {
+        $fullPath = storage_path('app/public/' . $attachment->file_path);
+        if (file_exists($fullPath)) {
+            @unlink($fullPath);
+        }
+        $customerId = $attachment->report?->customer_id;
+        $attachment->delete();
+
+        return redirect()
+            ->to(($customerId ? route('customers.show', $customerId) : url()->previous()) . '#ppm-reports')
+            ->with('success', 'Attachment deleted successfully.');
+    }
+
+    private function saveMultipleAttachments(Request $request, PpmReport $report): int
+    {
+        $dir = storage_path('app/public/ppm-reports');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $count = 0;
+        $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx'];
+
+        // Standard multipart multiple files: attachments[]
+        if ($request->hasFile('attachments')) {
+            foreach ((array) $request->file('attachments') as $file) {
+                if (! $file || ! $file->isValid()) {
+                    continue;
+                }
+                $originalName = $file->getClientOriginalName();
+                $ext = strtolower($file->getClientOriginalExtension());
+                if (! in_array($ext, $allowed, true)) {
+                    continue;
+                }
+                $safeFilename = uniqid('ppm_', true) . '.' . $ext;
+                $file->move($dir, $safeFilename);
+                $report->attachments()->create([
+                    'file_path' => 'ppm-reports/' . $safeFilename,
+                    'file_name' => $originalName,
+                ]);
+                $count++;
+            }
+        }
+
+        return $count;
     }
 
     public function download(PpmReport $ppmReport)
