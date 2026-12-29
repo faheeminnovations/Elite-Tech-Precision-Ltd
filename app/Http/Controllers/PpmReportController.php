@@ -59,7 +59,7 @@ class PpmReportController extends Controller
         PpmReport::create($data);
 
         return redirect()
-            ->route('customers.show', $customer)
+            ->to(route('customers.show', $customer) . '#ppm-reports')
             ->with('success', 'PPM completed report recorded successfully.');
     }
 
