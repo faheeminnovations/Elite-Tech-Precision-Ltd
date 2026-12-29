@@ -6,6 +6,7 @@ use App\Models\Contract;
 use App\Models\Customer;
 use App\Models\CustomerSite;
 use App\Models\Door;
+use App\Models\PpmReport;
 use App\Models\Region;
 use App\Models\Response;
 use App\Models\Service;
@@ -73,6 +74,17 @@ class ReportController extends Controller
             default => (clone $contractQuery)->latest()->get(),
         };
 
+        $ppmReportQuery = PpmReport::with(['customer', 'site', 'contract', 'site.region'])
+            ->whereHas('customer')
+            ->when($regionId, fn ($q) => $q->whereHas('site', fn ($s) => $s->where('region_id', $regionId)))
+            ->when($customerId, fn ($q) => $q->where('customer_id', $customerId));
+
+        $filteredPpmReports = match ($ppmStatus) {
+            'completed' => (clone $ppmReportQuery)->where('status', 'completed')->latest('completed_date')->get(),
+            'attended_not_completed' => (clone $ppmReportQuery)->where('status', 'attended_not_completed')->latest('completed_date')->get(),
+            default => (clone $ppmReportQuery)->latest('completed_date')->get(),
+        };
+
         $filteredServices = match ($ppmStatus) {
             'completed' => (clone $serviceQuery)->where('status', 'completed')->latest('visit_date')->get(),
             'attended_not_completed' => (clone $serviceQuery)->where('status', 'in-progress')->latest('visit_date')->get(),
@@ -127,8 +139,10 @@ class ReportController extends Controller
                 ->whereNotNull('next_ppm_due')
                 ->whereDate('next_ppm_due', '<', $today)->count(),
             'completed' => (clone $serviceQuery)->where('status', 'completed')->count()
-                + (clone $contractQuery)->where('status', 'completed')->count(),
-            'attended_not_completed' => (clone $serviceQuery)->where('status', 'in-progress')->count(),
+                + (clone $contractQuery)->where('status', 'completed')->count()
+                + (clone $ppmReportQuery)->where('status', 'completed')->count(),
+            'attended_not_completed' => (clone $serviceQuery)->where('status', 'in-progress')->count()
+                + (clone $ppmReportQuery)->where('status', 'attended_not_completed')->count(),
         ];
 
         $doorTypes = $filteredDoors
@@ -150,6 +164,7 @@ class ReportController extends Controller
             'filteredDoors',
             'filteredContracts',
             'filteredServices',
+            'filteredPpmReports',
             'countywiseStats',
             'doorTypes'
         ));

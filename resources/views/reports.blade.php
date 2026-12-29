@@ -244,11 +244,59 @@
             </div>
         </div>
     @elseif(in_array($ppmStatus, ['completed', 'attended_not_completed'], true))
-        <!-- Completed / Attended but Not Completed -->
+        <!-- Completed / Attended but Not Completed (PPM Reports + Visits) -->
         <div class="rp-card p-3 mb-4">
             <h6 class="fw-bold mb-3">
                 <i class="bi {{ $ppmStatus === 'completed' ? 'bi-check-circle-fill text-success' : 'bi-clock-history text-warning' }} me-1"></i>
-                {{ $ppmStatus === 'completed' ? 'Completed PPMs & Visits' : 'Attended but Not Completed Visits' }}
+                {{ $ppmStatus === 'completed' ? 'Completed PPM Reports' : 'Attended but Not Completed PPM Reports' }}
+                <span class="badge {{ $ppmStatus === 'completed' ? 'bg-success' : 'bg-warning text-dark' }} ms-1">{{ $filteredPpmReports->count() }}</span>
+            </h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Site</th>
+                            <th>County / Region</th>
+                            <th>Contract</th>
+                            <th>Engineer</th>
+                            <th>Summary</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        @forelse($filteredPpmReports as $rep)
+                            <tr>
+                                <td class="fw-semibold">{{ optional($rep->completed_date)->format('d M Y') ?? '—' }}</td>
+                                <td>
+                                    @if($rep->customer)
+                                        <a href="{{ route('customers.show', $rep->customer) }}#ppm-reports" class="text-decoration-none">{{ $rep->customer->name }}</a>
+                                    @else
+                                        —
+                                    @endif
+                                </td>
+                                <td>{{ $rep->site?->site_name ?? '—' }}</td>
+                                <td>{{ $rep->site?->region?->name ?? '—' }}</td>
+                                <td>{{ $rep->contract?->contract_ref ?? '—' }}</td>
+                                <td>{{ $rep->engineer_name ?: '—' }}</td>
+                                <td>{!! $rep->summary ? \Illuminate\Support\Str::limit(strip_tags($rep->summary), 60) : '—' !!}</td>
+                                <td>
+                                    <span class="badge {{ $rep->status === 'completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
+                                        {{ $rep->status === 'completed' ? 'Completed' : 'Attended / Not Completed' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="8" class="text-center text-muted py-3">No matching PPM reports found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <h6 class="fw-bold mb-3">
+                <i class="bi {{ $ppmStatus === 'completed' ? 'bi-check-circle-fill text-success' : 'bi-clock-history text-warning' }} me-1"></i>
+                {{ $ppmStatus === 'completed' ? 'Completed Engineer Visits' : 'Attended but Not Completed Visits' }}
                 <span class="badge {{ $ppmStatus === 'completed' ? 'bg-success' : 'bg-warning text-dark' }} ms-1">{{ $filteredServices->count() }}</span>
             </h6>
             <div class="table-responsive">
