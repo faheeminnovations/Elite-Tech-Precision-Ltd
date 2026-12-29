@@ -22,6 +22,7 @@
         ->filter(fn ($r) => $r->response === 'awaiting' && (! $r->contract_id || ($r->contract && ! $r->contract->trashed())))
         ->count();
     $ppmReports = $customer->ppmReports;
+    $ppmEngineers = \App\Models\User::engineers()->orderBy('name')->get();
 @endphp
 
 <style>
@@ -377,11 +378,15 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-3">
-                        <label class="form-label small fw-semibold mb-1">Completed Date <span class="text-danger">*</span></label>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Visit Date <span class="text-danger">*</span></label>
                         <input type="date" name="completed_date" class="form-control form-control-sm" value="{{ old('completed_date', now()->toDateString()) }}" required>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Visit Time</label>
+                        <input type="time" name="completed_time" class="form-control form-control-sm" value="{{ old('completed_time') }}">
+                    </div>
+                    <div class="col-md-2">
                         <label class="form-label small fw-semibold mb-1">Status <span class="text-danger">*</span></label>
                         <select name="status" class="form-select form-select-sm" required>
                             <option value="completed" @selected(old('status') === 'completed')>Completed</option>
@@ -390,7 +395,17 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold mb-1">Engineer Name</label>
-                        <input type="text" name="engineer_name" value="{{ old('engineer_name') }}" class="form-control form-control-sm" placeholder="e.g. Iacov Boldurean">
+                        <div class="input-group input-group-sm">
+                            <select name="engineer_name" id="ppmEngineerSelect" class="form-select form-select-sm">
+                                <option value="">Select Engineer...</option>
+                                @foreach($ppmEngineers as $eng)
+                                    <option value="{{ $eng->name }}" @selected(old('engineer_name') === $eng->name)>{{ $eng->name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#quickAddEngineerModal" title="Add New Engineer">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold mb-1">Attachments (Multiple PDF / Image / Doc / TXT / Excel)</label>
@@ -465,7 +480,12 @@
                         <tbody class="small">
                             @foreach($ppmReports as $report)
                                 <tr>
-                                    <td>{{ optional($report->completed_date)->format('d M Y') }}</td>
+                                    <td>
+                                        {{ optional($report->completed_date)->format('d M Y') }}
+                                        @if($report->completed_time)
+                                            <div class="text-muted" style="font-size:11px;">{{ $report->completed_time }}</div>
+                                        @endif
+                                    </td>
                                     <td>{{ $report->site?->site_name ?? '—' }}</td>
                                     <td>{{ $report->contract?->contract_ref ?? '—' }}</td>
                                     <td>{{ $report->engineer_name ?: '—' }}</td>
@@ -602,8 +622,86 @@
         </div>
     @endforeach
 
+    <!-- Quick Add Engineer Modal -->
+    <div class="modal fade" id="quickAddEngineerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <form id="quickAddEngineerForm">
+                    @csrf
+                    <div class="modal-header py-2">
+                        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-person-plus-fill text-primary me-1"></i>Quick Add Engineer</h6>
+                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="quickAddEngineerError" class="alert alert-danger py-1 px-2 small d-none"></div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Engineer Name <span class="text-danger">*</span></label>
+                            <input type="text" id="qaEngName" class="form-control form-control-sm" placeholder="Full Name" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Email <span class="text-muted">(Optional)</span></label>
+                            <input type="email" id="qaEngEmail" class="form-control form-control-sm" placeholder="engineer@example.com">
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-semibold mb-1">Phone <span class="text-muted">(Optional)</span></label>
+                            <input type="text" id="qaEngPhone" class="form-control form-control-sm" placeholder="087 000 0000">
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="qaEngSubmit" class="btn btn-primary btn-sm fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i>Add
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        document.getElementById('quickAddEngineerForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const errBox = document.getElementById('quickAddEngineerError');
+            const btn = document.getElementById('qaEngSubmit');
+            errBox.classList.add('d-none');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch("{{ route('engineers.quick-add') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: document.getElementById('qaEngName').value.trim(),
+                        email: document.getElementById('qaEngEmail').value.trim() || null,
+                        phone: document.getElementById('qaEngPhone').value.trim() || null,
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    errBox.textContent = data.message || 'Could not add engineer.';
+                    errBox.classList.remove('d-none');
+                } else {
+                    const select = document.getElementById('ppmEngineerSelect');
+                    const opt = document.createElement('option');
+                    opt.value = data.engineer.name;
+                    opt.textContent = data.engineer.name;
+                    opt.selected = true;
+                    select.appendChild(opt);
+                    this.reset();
+                    bootstrap.Modal.getInstance(document.getElementById('quickAddEngineerModal'))?.hide();
+                }
+            } catch (err) {
+                errBox.textContent = 'Network error. Please try again.';
+                errBox.classList.remove('d-none');
+            } finally {
+                btn.disabled = false;
+            }
+        });
         document.querySelectorAll('.ppm-multi-file-input').forEach(function (input) {
             input.addEventListener('change', function () {
                 const container = this.parentElement.querySelector('.ppm-multi-file-hidden');

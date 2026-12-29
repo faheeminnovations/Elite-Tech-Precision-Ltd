@@ -12,6 +12,7 @@ class PpmReport extends Model
         'site_id',
         'contract_id',
         'completed_date',
+        'completed_time',
         'engineer_name',
         'status',
         'summary',

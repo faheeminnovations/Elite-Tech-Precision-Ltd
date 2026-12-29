@@ -114,6 +114,55 @@ class UserController extends Controller
         }
     }
 
+    public function quickAddEngineer(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['nullable', 'email', 'max:255'],
+                'phone' => ['nullable', 'string', 'max:50'],
+            ]);
+
+            $email = $validated['email'] ?? null;
+            if (! $email) {
+                $slug = \Illuminate\Support\Str::slug($validated['name'], '.');
+                $email = ($slug ?: 'engineer') . '.' . uniqid() . '@elitetech.local';
+            }
+
+            if (User::where('email', $email)->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'A user with this email already exists.',
+                ], 422);
+            }
+
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $email,
+                'password' => Hash::make(\Illuminate\Support\Str::random(16)),
+                'status' => 'active',
+            ]);
+
+            $user->syncRoles('engineer');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Engineer added successfully.',
+                'engineer' => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $validated['email'] ?? '',
+                    'phone' => $validated['phone'] ?? '',
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
     public function edit(User $user): View
     {
         return view('users.edit', [
