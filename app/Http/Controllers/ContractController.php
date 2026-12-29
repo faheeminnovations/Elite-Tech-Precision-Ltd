@@ -84,7 +84,7 @@ class ContractController extends Controller
                 'area' => $site?->area ?? $customer->region,
                 'contract_ref' => $validated['contract_ref'],
                 'job_ref' => $validated['contract_ref'],
-                'frequency' => $validated['frequency'] ?: 'Custom Date',
+                'frequency' => ($validated['frequency'] ?? null) ?: 'Custom Date',
                 'next_ppm_due' => $validated['next_ppm_due'] ?? null,
                 'status' => 'active',
             ]);
