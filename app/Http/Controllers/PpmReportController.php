@@ -20,7 +20,7 @@ class PpmReportController extends Controller
             'engineer_name' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:completed,attended_not_completed'],
             'summary' => ['nullable', 'string', 'max:10000'],
-            'attachment' => ['nullable', 'file', 'extensions:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:20480'],
+            'attachment' => ['nullable', 'file', 'extensions:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:512000'],
         ]);
 
         $data = [
@@ -60,7 +60,7 @@ class PpmReportController extends Controller
 
         $msg = $report->attachment_name
             ? "PPM report saved with attachment: {$report->attachment_name}"
-            : 'PPM report saved (no file was attached/received by server).';
+            : 'PPM report saved (no file was attached/received by server — FILES=' . json_encode(array_keys($_FILES)) . ', err=' . ($_FILES['attachment']['error'] ?? 'none') . ').';
 
         return redirect()
             ->to(route('customers.show', $customer) . '#ppm-reports')
