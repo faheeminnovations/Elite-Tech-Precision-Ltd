@@ -244,12 +244,13 @@
             </div>
         </div>
     @elseif(in_array($ppmStatus, ['completed', 'attended_not_completed'], true))
+        @php $ppmList = $filteredPpmReports ?? collect(); @endphp
         <!-- Completed / Attended but Not Completed (PPM Reports + Visits) -->
         <div class="rp-card p-3 mb-4">
             <h6 class="fw-bold mb-3">
                 <i class="bi {{ $ppmStatus === 'completed' ? 'bi-check-circle-fill text-success' : 'bi-clock-history text-warning' }} me-1"></i>
                 {{ $ppmStatus === 'completed' ? 'Completed PPM Reports' : 'Attended but Not Completed PPM Reports' }}
-                <span class="badge {{ $ppmStatus === 'completed' ? 'bg-success' : 'bg-warning text-dark' }} ms-1">{{ $filteredPpmReports->count() }}</span>
+                <span class="badge {{ $ppmStatus === 'completed' ? 'bg-success' : 'bg-warning text-dark' }} ms-1">{{ $ppmList->count() }}</span>
             </h6>
             <div class="table-responsive mb-3">
                 <table class="table table-sm table-hover align-middle mb-0">
@@ -266,7 +267,7 @@
                         </tr>
                     </thead>
                     <tbody class="small">
-                        @forelse($filteredPpmReports as $rep)
+                        @forelse($ppmList as $rep)
                             <tr>
                                 <td class="fw-semibold">{{ optional($rep->completed_date)->format('d M Y') ?? '—' }}</td>
                                 <td>
