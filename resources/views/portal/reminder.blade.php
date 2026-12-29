@@ -77,30 +77,43 @@
                 </div>
 
                 @if($latestResponse && $latestResponse->response !== 'awaiting')
-                    <div class="alert alert-info border-0 small mb-3">
-                        Latest recorded response: <strong>{{ ucfirst($latestResponse->response) }}</strong>
-                        ({{ optional($latestResponse->responded_on)->format('d M Y') }})
+                    @php
+                        $lockedLabel = match($latestResponse->response) {
+                            'approved' => 'Accepted PPM Schedule',
+                            'declined' => 'Declined PPM Schedule',
+                            'reschedule' => 'Requested Reschedule / Contact Service Department',
+                            default => ucfirst($latestResponse->response),
+                        };
+                    @endphp
+                    <div class="alert alert-secondary border rounded-3 mb-3">
+                        <div class="fw-bold mb-1">
+                            <i class="bi bi-lock-fill text-primary me-1"></i>Response Already Recorded: {{ $lockedLabel }}
+                        </div>
+                        <div class="small text-muted">
+                            Recorded on {{ optional($latestResponse->responded_on)->format('d M Y') }} {{ $latestResponse->response_time ? 'at ' . $latestResponse->response_time : '' }}.
+                            This response is locked and cannot be changed online. For any changes, please contact our Service Department at <a href="mailto:info@elitedoors.ie">info@elitedoors.ie</a> or call <strong>045875406</strong>.
+                        </div>
                     </div>
+                @else
+                    <form method="POST" action="{{ route('portal.reminder.respond', ['contract' => $contract->id]) }}">
+                        @csrf
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Optional Note / Preferred Time</label>
+                            <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="e.g. Please arrive before 10:00 AM"></textarea>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" name="response" value="approved" class="btn btn-success flex-fill fw-semibold">
+                                <i class="bi bi-check-lg me-1"></i>Accept PPM Schedule
+                            </button>
+                            <button type="submit" name="response" value="declined" class="btn btn-outline-danger flex-fill fw-semibold">
+                                <i class="bi bi-x-lg me-1"></i>Decline PPM Schedule
+                            </button>
+                            <button type="submit" name="response" value="reschedule" class="btn btn-warning flex-fill fw-semibold">
+                                <i class="bi bi-calendar-event me-1"></i>Request Reschedule or Contact Service Department
+                            </button>
+                        </div>
+                    </form>
                 @endif
-
-                <form method="POST" action="{{ \Illuminate\Support\Facades\URL::temporarySignedRoute('portal.reminder.respond', now()->addDays(30), ['contract' => $contract->id]) }}">
-                    @csrf
-                    <div class="mb-3">
-                        <label class="form-label small fw-semibold">Optional Note / Preferred Time</label>
-                        <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="e.g. Please arrive before 10:00 AM"></textarea>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="submit" name="response" value="approved" class="btn btn-success flex-fill fw-semibold">
-                            <i class="bi bi-check-lg me-1"></i>Accept PPM Schedule
-                        </button>
-                        <button type="submit" name="response" value="declined" class="btn btn-outline-danger flex-fill fw-semibold">
-                            <i class="bi bi-x-lg me-1"></i>Decline PPM Schedule
-                        </button>
-                        <button type="submit" name="response" value="reschedule" class="btn btn-warning flex-fill fw-semibold">
-                            <i class="bi bi-calendar-event me-1"></i>Request Reschedule or Contact Service Department
-                        </button>
-                    </div>
-                </form>
             </div>
 
             <div class="bg-light text-center py-3 border-top small text-muted">
