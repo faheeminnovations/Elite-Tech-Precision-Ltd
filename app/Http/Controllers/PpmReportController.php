@@ -19,8 +19,8 @@ class PpmReportController extends Controller
             'completed_date' => ['required', 'date'],
             'engineer_name' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:completed,attended_not_completed'],
-            'summary' => ['nullable', 'string', 'max:5000'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:10240'],
+            'summary' => ['nullable', 'string', 'max:10000'],
+            'attachment' => ['nullable', 'file', 'extensions:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:20480'],
         ]);
 
         $data = [
@@ -36,8 +36,24 @@ class PpmReportController extends Controller
 
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $data['attachment_path'] = $file->store('ppm-reports', 'public');
-            $data['attachment_name'] = $file->getClientOriginalName();
+            if (! $file->isValid()) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['attachment' => 'File upload failed: ' . $file->getErrorMessage()]);
+            }
+
+            $dir = storage_path('app/public/ppm-reports');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+
+            $originalName = $file->getClientOriginalName();
+            $ext = strtolower($file->getClientOriginalExtension());
+            $safeFilename = uniqid('ppm_', true) . ($ext ? '.' . $ext : '');
+
+            $file->move($dir, $safeFilename);
+            $data['attachment_path'] = 'ppm-reports/' . $safeFilename;
+            $data['attachment_name'] = $originalName;
         }
 
         PpmReport::create($data);
@@ -47,15 +63,16 @@ class PpmReportController extends Controller
             ->with('success', 'PPM completed report recorded successfully.');
     }
 
-    public function download(PpmReport $ppmReport): StreamedResponse|RedirectResponse
+    public function download(PpmReport $ppmReport)
     {
-        if (! $ppmReport->attachment_path || ! Storage::disk('public')->exists($ppmReport->attachment_path)) {
+        $fullPath = $ppmReport->attachment_path ? storage_path('app/public/' . $ppmReport->attachment_path) : null;
+        if (! $fullPath || ! file_exists($fullPath)) {
             return back()->with('error', 'Attachment file not found.');
         }
 
-        return Storage::disk('public')->download(
-            $ppmReport->attachment_path,
-            $ppmReport->attachment_name ?: basename($ppmReport->attachment_path)
+        return response()->download(
+            $fullPath,
+            $ppmReport->attachment_name ?: basename($fullPath)
         );
     }
 
