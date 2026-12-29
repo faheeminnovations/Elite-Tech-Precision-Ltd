@@ -22,12 +22,23 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-bold">New Password</label>
-                <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Leave blank to keep current">
-                @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                <div class="input-group">
+                    <input type="password" id="editUserPassword" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Leave blank to keep current">
+                    <button type="button" class="btn btn-outline-secondary" onclick="togglePwd('editUserPassword', this)" title="Show / Hide Password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+                <small class="text-muted">Existing passwords are securely encrypted and cannot be viewed. Enter a new password here to replace it.</small>
+                @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-bold">Confirm New Password</label>
-                <input type="password" name="password_confirmation" class="form-control">
+                <div class="input-group">
+                    <input type="password" id="editUserPasswordConfirm" name="password_confirmation" class="form-control">
+                    <button type="button" class="btn btn-outline-secondary" onclick="togglePwd('editUserPasswordConfirm', this)" title="Show / Hide Password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
             </div>
             <div class="col-md-6">
                 <label class="form-label fw-bold">Role <span class="text-danger">*</span></label>
@@ -53,4 +64,17 @@
             </div>
         </form>
     </div>
+    <script>
+        function togglePwd(id, btn) {
+            const input = document.getElementById(id);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
 </x-app-layout>
