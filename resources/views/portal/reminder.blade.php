@@ -91,13 +91,13 @@
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <button type="submit" name="response" value="approved" class="btn btn-success flex-fill fw-semibold">
-                            <i class="bi bi-check-lg me-1"></i>Approve / Confirm
-                        </button>
-                        <button type="submit" name="response" value="reschedule" class="btn btn-warning flex-fill fw-semibold">
-                            <i class="bi bi-calendar-event me-1"></i>Request Reschedule
+                            <i class="bi bi-check-lg me-1"></i>Accept PPM Schedule
                         </button>
                         <button type="submit" name="response" value="declined" class="btn btn-outline-danger flex-fill fw-semibold">
-                            <i class="bi bi-x-lg me-1"></i>Decline
+                            <i class="bi bi-x-lg me-1"></i>Decline PPM Schedule
+                        </button>
+                        <button type="submit" name="response" value="reschedule" class="btn btn-warning flex-fill fw-semibold">
+                            <i class="bi bi-calendar-event me-1"></i>Request Reschedule or Contact Service Department
                         </button>
                     </div>
                 </form>

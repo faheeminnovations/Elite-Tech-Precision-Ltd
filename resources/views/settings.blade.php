@@ -1,8 +1,22 @@
 <x-app-layout>
     <div class="card ef p-3">
-        <div class="section-head">
-            <h2>Settings</h2>
-            <div class="section-sub">Ireland deployment, email alerts, PPM defaults, users and security configuration</div>
+        <div class="section-head d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2>Settings</h2>
+                <div class="section-sub">Ireland deployment, email alerts, PPM defaults, users and security configuration</div>
+            </div>
+            <ul class="nav nav-pills gap-1">
+                <li class="nav-item">
+                    <a class="nav-link active btn-sm py-1 px-3" href="{{ route('settings') }}">
+                        <i class="bi bi-gear me-1"></i>General Settings
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn-sm py-1 px-3 border text-dark" href="{{ route('settings.deleted-items') }}">
+                        <i class="bi bi-trash3 me-1"></i>Deleted Items
+                    </a>
+                </li>
+            </ul>
         </div>
 
         <form method="POST" action="{{ route('settings.update') }}">

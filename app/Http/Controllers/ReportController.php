@@ -18,6 +18,9 @@ class ReportController extends Controller
     {
         $regionId = $request->input('region_id');
         $customerId = $request->input('customer_id');
+        $ppmStatus = $request->input('ppm_status');
+        $today = now()->toDateString();
+        $thirtyDaysOut = now()->addDays(30)->toDateString();
 
         $regions = Region::withCount(['customers', 'customerSites', 'contracts', 'services'])
             ->orderBy('name')
@@ -27,13 +30,17 @@ class ReportController extends Controller
         $customerQuery = Customer::with(['primaryRegion', 'customerSites.doors', 'contracts', 'services', 'responses']);
         $siteQuery = CustomerSite::with(['region', 'customer', 'doors', 'contracts']);
         $doorQuery = Door::with(['customerSite.region', 'customerSite.customer']);
-        $contractQuery = Contract::with(['region', 'customer', 'site', 'doors']);
+        $contractQuery = Contract::with(['region', 'customer', 'site', 'doors'])
+            ->whereHas('customer');
+        $serviceQuery = Service::with(['region', 'customer', 'site', 'engineer'])
+            ->whereHas('customer');
 
         if ($regionId) {
             $customerQuery->where('primary_region_id', $regionId);
             $siteQuery->where('region_id', $regionId);
             $doorQuery->whereHas('customerSite', fn ($q) => $q->where('region_id', $regionId));
             $contractQuery->where('region_id', $regionId);
+            $serviceQuery->where('region_id', $regionId);
         }
 
         if ($customerId) {
@@ -41,25 +48,87 @@ class ReportController extends Controller
             $siteQuery->where('customer_id', $customerId);
             $doorQuery->whereHas('customerSite', fn ($q) => $q->where('customer_id', $customerId));
             $contractQuery->where('customer_id', $customerId);
+            $serviceQuery->where('customer_id', $customerId);
         }
+
+        // Apply PPM status filter
+        $filteredContracts = match ($ppmStatus) {
+            'due' => (clone $contractQuery)
+                ->whereNotIn('status', ['cancelled', 'expired', 'completed'])
+                ->whereNotNull('next_ppm_due')
+                ->whereDate('next_ppm_due', '>=', $today)
+                ->whereDate('next_ppm_due', '<=', $thirtyDaysOut)
+                ->orderBy('next_ppm_due')
+                ->get(),
+            'overdue' => (clone $contractQuery)
+                ->whereNotIn('status', ['cancelled', 'expired', 'completed'])
+                ->whereNotNull('next_ppm_due')
+                ->whereDate('next_ppm_due', '<', $today)
+                ->orderBy('next_ppm_due')
+                ->get(),
+            'completed' => (clone $contractQuery)
+                ->where('status', 'completed')
+                ->latest()
+                ->get(),
+            default => (clone $contractQuery)->latest()->get(),
+        };
+
+        $filteredServices = match ($ppmStatus) {
+            'completed' => (clone $serviceQuery)->where('status', 'completed')->latest('visit_date')->get(),
+            'attended_not_completed' => (clone $serviceQuery)->where('status', 'in-progress')->latest('visit_date')->get(),
+            default => (clone $serviceQuery)->latest('visit_date')->get(),
+        };
+
+        // Countywise PPMs breakdown
+        $countywiseStats = Region::orderBy('name')->get()->map(function ($region) use ($customerId, $today, $thirtyDaysOut) {
+            $cBase = Contract::whereHas('customer')->where('region_id', $region->id)
+                ->when($customerId, fn ($q) => $q->where('customer_id', $customerId));
+            $sBase = Service::whereHas('customer')->where('region_id', $region->id)
+                ->when($customerId, fn ($q) => $q->where('customer_id', $customerId));
+
+            return [
+                'region' => $region,
+                'due' => (clone $cBase)->whereNotIn('status', ['cancelled', 'expired', 'completed'])
+                    ->whereNotNull('next_ppm_due')
+                    ->whereDate('next_ppm_due', '>=', $today)
+                    ->whereDate('next_ppm_due', '<=', $thirtyDaysOut)->count(),
+                'overdue' => (clone $cBase)->whereNotIn('status', ['cancelled', 'expired', 'completed'])
+                    ->whereNotNull('next_ppm_due')
+                    ->whereDate('next_ppm_due', '<', $today)->count(),
+                'completed' => (clone $sBase)->where('status', 'completed')->count()
+                    + (clone $cBase)->where('status', 'completed')->count(),
+                'attended_not_completed' => (clone $sBase)->where('status', 'in-progress')->count(),
+                'total_ppms' => (clone $cBase)->count(),
+            ];
+        })->filter(fn ($row) => ! $regionId || $row['region']->id == $regionId)
+          ->filter(fn ($row) => $row['total_ppms'] > 0 || $row['completed'] > 0 || $row['attended_not_completed'] > 0)
+          ->values();
 
         $filteredCustomers = $customerQuery->orderBy('name')->get();
         $filteredSites = $siteQuery->orderBy('site_name')->get();
         $filteredDoors = $doorQuery->orderBy('door_name')->get();
-        $filteredContracts = $contractQuery->latest()->get();
 
         $summary = [
             'customers' => $filteredCustomers->count(),
             'sites' => $filteredSites->count(),
             'doors' => $filteredDoors->count(),
             'contracts' => $filteredContracts->count(),
-            'services' => Service::when($regionId, fn ($q) => $q->where('region_id', $regionId))
-                ->when($customerId, fn ($q) => $q->where('customer_id', $customerId))
-                ->count(),
-            'pending_responses' => Response::where('response', 'awaiting')
+            'services' => $filteredServices->count(),
+            'pending_responses' => Response::whereHas('customer')
+                ->where('response', 'awaiting')
                 ->when($regionId, fn ($q) => $q->where('region_id', $regionId))
                 ->when($customerId, fn ($q) => $q->where('customer_id', $customerId))
                 ->count(),
+            'due' => (clone $contractQuery)->whereNotIn('status', ['cancelled', 'expired', 'completed'])
+                ->whereNotNull('next_ppm_due')
+                ->whereDate('next_ppm_due', '>=', $today)
+                ->whereDate('next_ppm_due', '<=', $thirtyDaysOut)->count(),
+            'overdue' => (clone $contractQuery)->whereNotIn('status', ['cancelled', 'expired', 'completed'])
+                ->whereNotNull('next_ppm_due')
+                ->whereDate('next_ppm_due', '<', $today)->count(),
+            'completed' => (clone $serviceQuery)->where('status', 'completed')->count()
+                + (clone $contractQuery)->where('status', 'completed')->count(),
+            'attended_not_completed' => (clone $serviceQuery)->where('status', 'in-progress')->count(),
         ];
 
         $doorTypes = $filteredDoors
@@ -74,11 +143,14 @@ class ReportController extends Controller
             'customers',
             'regionId',
             'customerId',
+            'ppmStatus',
             'selectedRegion',
             'summary',
             'filteredCustomers',
             'filteredDoors',
             'filteredContracts',
+            'filteredServices',
+            'countywiseStats',
             'doorTypes'
         ));
     }

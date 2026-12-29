@@ -115,6 +115,11 @@ class Customer extends Model
         return $this->hasMany(Response::class);
     }
 
+    public function ppmReports()
+    {
+        return $this->hasMany(PpmReport::class)->latest('completed_date');
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Customer $customer) {

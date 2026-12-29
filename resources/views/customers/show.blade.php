@@ -10,12 +10,15 @@
         'contracts',
         'services',
         'responses',
+        'ppmReports.site',
+        'ppmReports.contract',
     ]);
     $sites = $customer->customerSites;
     $totalDoors = $sites->sum(fn ($s) => $s->doors->count());
     $totalContracts = $customer->contracts->count();
     $totalServices = $customer->services->count();
     $pendingResponses = $customer->responses->where('response', 'awaiting')->count();
+    $ppmReports = $customer->ppmReports;
 @endphp
 
 <style>
@@ -323,5 +326,126 @@
             </a>
         </div>
     @endforelse
+
+    <!-- PPM Completed Reports Tab / Section -->
+    <div class="cw-site-card mt-4" id="ppm-reports">
+        <div class="cw-site-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <div class="fw-bold text-dark fs-6">
+                    <i class="bi bi-file-earmark-check-fill text-success me-1"></i>PPM Completed Reports
+                </div>
+                <div class="small text-muted">Record completed PPM reports and upload attachments (PDF, JPG, PNG, DOC, DOCX).</div>
+            </div>
+            <span class="badge bg-success-subtle text-success">{{ $ppmReports->count() }} Report(s)</span>
+        </div>
+        <div class="p-3">
+            <form action="{{ route('customers.ppm-reports.store', $customer) }}" method="POST" enctype="multipart/form-data" class="border rounded-3 p-3 bg-light mb-3">
+                @csrf
+                <div class="row g-2">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Site</label>
+                        <select name="site_id" class="form-select form-select-sm">
+                            <option value="">All / General</option>
+                            @foreach($sites as $s)
+                                <option value="{{ $s->id }}">{{ $s->site_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Contract Ref</label>
+                        <select name="contract_id" class="form-select form-select-sm">
+                            <option value="">None</option>
+                            @foreach($customer->contracts as $c)
+                                <option value="{{ $c->id }}">{{ $c->contract_ref }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Completed Date <span class="text-danger">*</span></label>
+                        <input type="date" name="completed_date" class="form-control form-control-sm" value="{{ now()->toDateString() }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Status <span class="text-danger">*</span></label>
+                        <select name="status" class="form-select form-select-sm" required>
+                            <option value="completed">Completed</option>
+                            <option value="attended_not_completed">Attended but Not Completed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Engineer Name</label>
+                        <input type="text" name="engineer_name" class="form-control form-control-sm" placeholder="e.g. Iacov Boldurean">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Attachment (PDF / Image / Doc)</label>
+                        <input type="file" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Summary / Notes</label>
+                        <input type="text" name="summary" class="form-control form-control-sm" placeholder="Brief summary of work completed...">
+                    </div>
+                </div>
+                <div class="mt-2 text-end">
+                    <button type="submit" class="btn btn-success btn-sm fw-semibold px-3">
+                        <i class="bi bi-upload me-1"></i>Save PPM Report
+                    </button>
+                </div>
+            </form>
+
+            @if($ppmReports->isNotEmpty())
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Date</th>
+                                <th>Site</th>
+                                <th>Contract</th>
+                                <th>Engineer</th>
+                                <th>Status</th>
+                                <th>Summary</th>
+                                <th>Attachment</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="small">
+                            @foreach($ppmReports as $report)
+                                <tr>
+                                    <td>{{ optional($report->completed_date)->format('d M Y') }}</td>
+                                    <td>{{ $report->site?->site_name ?? '—' }}</td>
+                                    <td>{{ $report->contract?->contract_ref ?? '—' }}</td>
+                                    <td>{{ $report->engineer_name ?: '—' }}</td>
+                                    <td>
+                                        <span class="badge {{ $report->status === 'completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
+                                            {{ $report->status === 'completed' ? 'Completed' : 'Attended / Not Completed' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ $report->summary ?: '—' }}</td>
+                                    <td>
+                                        @if($report->attachment_path)
+                                            <a href="{{ route('ppm-reports.download', $report) }}" class="btn btn-outline-primary btn-sm py-0 px-2">
+                                                <i class="bi bi-paperclip me-1"></i>{{ \Illuminate\Support\Str::limit($report->attachment_name ?: 'Download', 24) }}
+                                            </a>
+                                        @else
+                                            <span class="text-muted">None</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-end">
+                                        <form action="{{ route('ppm-reports.destroy', $report) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this PPM report?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete Report">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="small text-muted text-center py-2">No PPM completed reports recorded yet.</div>
+            @endif
+        </div>
+    </div>
 </div>
 </x-app-layout>

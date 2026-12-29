@@ -55,7 +55,7 @@
     <!-- Filters -->
     <form method="GET" class="rp-card p-3 mb-4 no-print">
         <div class="row g-2 align-items-end">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label class="form-label small fw-semibold text-muted mb-1">Region (Ireland County)</label>
                 <select name="region_id" class="form-select form-select-sm">
                     <option value="">All Ireland Regions</option>
@@ -66,7 +66,7 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <label class="form-label small fw-semibold text-muted mb-1">Customer</label>
                 <select name="customer_id" class="form-select form-select-sm">
                     <option value="">All Customers</option>
@@ -75,12 +75,47 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-md-4 d-flex gap-2">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-muted mb-1">PPM Report Filter</label>
+                <select name="ppm_status" class="form-select form-select-sm">
+                    <option value="">All Records</option>
+                    <option value="due" @selected($ppmStatus === 'due')>Due (Next 30 Days)</option>
+                    <option value="overdue" @selected($ppmStatus === 'overdue')>Overdue</option>
+                    <option value="completed" @selected($ppmStatus === 'completed')>Completed</option>
+                    <option value="attended_not_completed" @selected($ppmStatus === 'attended_not_completed')>Attended but Not Completed</option>
+                    <option value="countywise" @selected($ppmStatus === 'countywise')>Countywise PPMs</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-dark btn-sm flex-grow-1 fw-semibold">
                     <i class="bi bi-funnel me-1"></i>Generate Report
                 </button>
                 <a href="{{ route('reports') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
             </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+            <a href="{{ route('reports', array_filter(['region_id' => $regionId, 'customer_id' => $customerId])) }}"
+               class="btn btn-sm rounded-pill {{ !$ppmStatus ? 'btn-dark' : 'btn-outline-secondary' }}">All</a>
+            <a href="{{ route('reports', array_filter(['region_id' => $regionId, 'customer_id' => $customerId, 'ppm_status' => 'due'])) }}"
+               class="btn btn-sm rounded-pill {{ $ppmStatus === 'due' ? 'btn-primary' : 'btn-outline-primary' }}">
+                Due <span class="badge bg-white text-primary ms-1">{{ $summary['due'] }}</span>
+            </a>
+            <a href="{{ route('reports', array_filter(['region_id' => $regionId, 'customer_id' => $customerId, 'ppm_status' => 'overdue'])) }}"
+               class="btn btn-sm rounded-pill {{ $ppmStatus === 'overdue' ? 'btn-danger' : 'btn-outline-danger' }}">
+                Overdue <span class="badge bg-white text-danger ms-1">{{ $summary['overdue'] }}</span>
+            </a>
+            <a href="{{ route('reports', array_filter(['region_id' => $regionId, 'customer_id' => $customerId, 'ppm_status' => 'completed'])) }}"
+               class="btn btn-sm rounded-pill {{ $ppmStatus === 'completed' ? 'btn-success' : 'btn-outline-success' }}">
+                Completed <span class="badge bg-white text-success ms-1">{{ $summary['completed'] }}</span>
+            </a>
+            <a href="{{ route('reports', array_filter(['region_id' => $regionId, 'customer_id' => $customerId, 'ppm_status' => 'attended_not_completed'])) }}"
+               class="btn btn-sm rounded-pill {{ $ppmStatus === 'attended_not_completed' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark' }}">
+                Attended but Not Completed <span class="badge bg-dark text-white ms-1">{{ $summary['attended_not_completed'] }}</span>
+            </a>
+            <a href="{{ route('reports', array_filter(['region_id' => $regionId, 'customer_id' => $customerId, 'ppm_status' => 'countywise'])) }}"
+               class="btn btn-sm rounded-pill {{ $ppmStatus === 'countywise' ? 'btn-info text-dark' : 'btn-outline-info text-dark' }}">
+                <i class="bi bi-map me-1"></i>Countywise PPMs
+            </a>
         </div>
     </form>
 
@@ -123,6 +158,141 @@
             </div>
         </div>
     </div>
+
+    @if($ppmStatus === 'countywise')
+        <!-- Countywise PPMs Breakdown -->
+        <div class="rp-card p-3 mb-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-map text-info me-1"></i>Countywise PPMs Breakdown</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>County / Region</th>
+                            <th class="text-center">Due (30 Days)</th>
+                            <th class="text-center">Overdue</th>
+                            <th class="text-center">Completed</th>
+                            <th class="text-center">Attended / Not Completed</th>
+                            <th class="text-center">Total PPM Contracts</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        @forelse($countywiseStats as $row)
+                            <tr>
+                                <td class="fw-bold">
+                                    <a href="{{ route('reports', ['region_id' => $row['region']->id]) }}" class="text-decoration-none">
+                                        {{ $row['region']->name }}
+                                    </a>
+                                </td>
+                                <td class="text-center"><span class="badge bg-primary-subtle text-primary">{{ $row['due'] }}</span></td>
+                                <td class="text-center"><span class="badge bg-danger-subtle text-danger">{{ $row['overdue'] }}</span></td>
+                                <td class="text-center"><span class="badge bg-success-subtle text-success">{{ $row['completed'] }}</span></td>
+                                <td class="text-center"><span class="badge bg-warning-subtle text-warning-emphasis">{{ $row['attended_not_completed'] }}</span></td>
+                                <td class="text-center fw-semibold">{{ $row['total_ppms'] }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="text-center text-muted py-3">No countywise PPM records found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @elseif(in_array($ppmStatus, ['due', 'overdue'], true))
+        <!-- Due / Overdue PPM Contracts -->
+        <div class="rp-card p-3 mb-4">
+            <h6 class="fw-bold mb-3">
+                <i class="bi {{ $ppmStatus === 'overdue' ? 'bi-exclamation-triangle-fill text-danger' : 'bi-calendar-event text-primary' }} me-1"></i>
+                {{ $ppmStatus === 'overdue' ? 'Overdue PPMs' : 'Due PPMs (Next 30 Days)' }}
+                <span class="badge {{ $ppmStatus === 'overdue' ? 'bg-danger' : 'bg-primary' }} ms-1">{{ $filteredContracts->count() }}</span>
+            </h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Contract Ref</th>
+                            <th>Customer</th>
+                            <th>Site</th>
+                            <th>County / Region</th>
+                            <th>Frequency</th>
+                            <th>Next PPM Due</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        @forelse($filteredContracts as $contract)
+                            <tr>
+                                <td class="fw-semibold">{{ $contract->contract_ref }}</td>
+                                <td>
+                                    @if($contract->customer)
+                                        <a href="{{ route('customers.show', $contract->customer) }}" class="text-decoration-none">{{ $contract->customer->name }}</a>
+                                    @else
+                                        {{ $contract->customer_name ?? '—' }}
+                                    @endif
+                                </td>
+                                <td>{{ $contract->site?->site_name ?? $contract->site_name ?? '—' }}</td>
+                                <td>{{ $contract->region?->name ?? $contract->area ?? '—' }}</td>
+                                <td>{{ $contract->frequency ?: '—' }}</td>
+                                <td class="fw-semibold {{ $ppmStatus === 'overdue' ? 'text-danger' : 'text-primary' }}">
+                                    {{ optional($contract->next_ppm_due)->format('d M Y') ?? '—' }}
+                                </td>
+                                <td><span class="badge bg-primary-subtle text-primary">{{ ucfirst($contract->status ?? 'active') }}</span></td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center text-muted py-3">No {{ $ppmStatus }} PPMs found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @elseif(in_array($ppmStatus, ['completed', 'attended_not_completed'], true))
+        <!-- Completed / Attended but Not Completed -->
+        <div class="rp-card p-3 mb-4">
+            <h6 class="fw-bold mb-3">
+                <i class="bi {{ $ppmStatus === 'completed' ? 'bi-check-circle-fill text-success' : 'bi-clock-history text-warning' }} me-1"></i>
+                {{ $ppmStatus === 'completed' ? 'Completed PPMs & Visits' : 'Attended but Not Completed Visits' }}
+                <span class="badge {{ $ppmStatus === 'completed' ? 'bg-success' : 'bg-warning text-dark' }} ms-1">{{ $filteredServices->count() }}</span>
+            </h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light small">
+                        <tr>
+                            <th>Job Ref</th>
+                            <th>Customer</th>
+                            <th>Site</th>
+                            <th>County / Region</th>
+                            <th>Engineer</th>
+                            <th>Visit Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="small">
+                        @forelse($filteredServices as $svc)
+                            <tr>
+                                <td class="fw-semibold">{{ $svc->job_ref }}</td>
+                                <td>
+                                    @if($svc->customer)
+                                        <a href="{{ route('customers.show', $svc->customer) }}" class="text-decoration-none">{{ $svc->customer->name }}</a>
+                                    @else
+                                        {{ $svc->customer_name ?? '—' }}
+                                    @endif
+                                </td>
+                                <td>{{ $svc->site?->site_name ?? $svc->site_installation ?? '—' }}</td>
+                                <td>{{ $svc->region?->name ?? $svc->area ?? '—' }}</td>
+                                <td>{{ $svc->engineer?->name ?? $svc->engineer_name ?? 'Unassigned' }}</td>
+                                <td>{{ optional($svc->visit_date)->format('d M Y') ?? '—' }}</td>
+                                <td>
+                                    <span class="badge {{ $svc->status === 'completed' ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning-emphasis' }}">
+                                        {{ ucfirst(str_replace('-', ' ', $svc->status ?? 'scheduled')) }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center text-muted py-3">No matching visits found.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
 
     <div class="row g-3 mb-4">
         <!-- Doors by Type -->

@@ -12,12 +12,14 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EngineerActivityController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\DeletedItemsController;
 use App\Http\Controllers\CustomerSiteController;
 use App\Http\Controllers\DoorController;
 use App\Http\Controllers\RegionController;
 use App\Http\Controllers\QuickEntryController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\ReminderPortalController;
+use App\Http\Controllers\PpmReportController;
 use App\Http\Controllers\Api\HierarchyApiController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -34,6 +36,7 @@ Route::get('/', function () {
 Route::middleware('signed')->prefix('portal')->name('portal.')->group(function () {
     Route::get('/reminder/{contract}', [ReminderPortalController::class, 'show'])->name('reminder.show');
     Route::post('/reminder/{contract}/respond', [ReminderPortalController::class, 'respond'])->name('reminder.respond');
+    Route::get('/reminder/{contract}/action/{action}', [ReminderPortalController::class, 'respondDirect'])->name('reminder.action');
 });
 
 // Auth routes are now handled in routes/auth.php
@@ -49,6 +52,9 @@ Route::middleware(['auth', 'role:admin|engineer'])->group(function () {
     Route::post('/schedule/contracts/{contract}/toggle-status', [ScheduleController::class, 'toggleContractStatus'])->name('schedule.contract.toggle');
 
     Route::resource('customers', CustomerController::class);
+    Route::post('/customers/{customer}/ppm-reports', [PpmReportController::class, 'store'])->name('customers.ppm-reports.store');
+    Route::get('/ppm-reports/{ppmReport}/download', [PpmReportController::class, 'download'])->name('ppm-reports.download');
+    Route::delete('/ppm-reports/{ppmReport}', [PpmReportController::class, 'destroy'])->name('ppm-reports.destroy');
     Route::get('/customers/{customer}/sites/{site}', [CustomerSiteController::class, 'show'])->name('customers.sites.show');
     Route::post('/customers/quick-create', [CustomerController::class, 'quickCreate'])->name('customers.quick-create');
     Route::resource('sites', CustomerSiteController::class);
@@ -92,6 +98,11 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
     Route::get('/settings/email', [SettingsController::class, 'getEmailSettings'])->name('settings.email');
     Route::put('/settings/email/{emailType}', [SettingsController::class, 'updateEmailSetting'])->name('settings.email.update');
+
+    // Deleted Items (Trash / Recycle Bin — 6-month retention with restore)
+    Route::get('/settings/deleted-items', [DeletedItemsController::class, 'index'])->name('settings.deleted-items');
+    Route::post('/settings/deleted-items/{type}/{id}/restore', [DeletedItemsController::class, 'restore'])->name('settings.deleted-items.restore');
+    Route::delete('/settings/deleted-items/{type}/{id}', [DeletedItemsController::class, 'forceDelete'])->name('settings.deleted-items.destroy');
 
     Route::resource('users', UserController::class);
     Route::post('/users/quick-create', [UserController::class, 'quickCreate'])->name('users.quick-create');

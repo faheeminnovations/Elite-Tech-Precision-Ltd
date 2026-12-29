@@ -73,6 +73,15 @@ class SendEliteFlowReminders extends Command
                 try {
                     $daysUntilDue = $contract->next_ppm_due ? (int) now()->diffInDays($contract->next_ppm_due, false) : 0;
                     Mail::to($recipient)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'customer'));
+
+                    // Also send internal copy to service email
+                    $internalEmails = array_filter(array_map('trim', explode(',', config('app.internal_reminder_email', 'elitetech.irl@gmail.com'))));
+                    foreach ($internalEmails as $internalEmail) {
+                        if (strcasecmp($internalEmail, $recipient) !== 0) {
+                            Mail::to($internalEmail)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'internal'));
+                        }
+                    }
+
                     $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
 
                     $nextDue = $this->calculateNextEmailDue($contract->mailing_frequency, $today);
@@ -269,6 +278,15 @@ class SendEliteFlowReminders extends Command
 
         try {
             Mail::to($recipient)->send($mailable);
+
+            // Also send copy to internal service email
+            $internalEmails = array_filter(array_map('trim', explode(',', config('app.internal_reminder_email', 'elitetech.irl@gmail.com'))));
+            foreach ($internalEmails as $internalEmail) {
+                if (strcasecmp($internalEmail, $recipient) !== 0) {
+                    Mail::to($internalEmail)->send(clone $mailable);
+                }
+            }
+
             $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
             $model->update([
                 'last_email_sent' => $today,

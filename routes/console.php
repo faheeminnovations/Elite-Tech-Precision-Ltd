@@ -43,3 +43,8 @@ Schedule::command('queue:work --stop-when-empty')
     ->everyMinute()
     ->withoutOverlapping()
     ->description('Process pending queued email jobs');
+
+// Permanently remove deleted items older than 6 months every night
+Schedule::command('deleted-items:purge')
+    ->dailyAt('02:00')
+    ->description('Permanently delete soft-deleted customers, sites, doors, and contracts older than 6 months');
