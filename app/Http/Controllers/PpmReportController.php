@@ -93,6 +93,68 @@ class PpmReportController extends Controller
             ->with('success', $msg);
     }
 
+    public function update(Request $request, PpmReport $ppmReport): RedirectResponse
+    {
+        $validated = $request->validate([
+            'site_id' => ['nullable', 'exists:customer_sites,id'],
+            'contract_id' => ['nullable', 'exists:contracts,id'],
+            'completed_date' => ['required', 'date'],
+            'engineer_name' => ['nullable', 'string', 'max:255'],
+            'status' => ['required', 'in:completed,attended_not_completed'],
+            'summary' => ['nullable', 'string', 'max:10000'],
+            'attachment' => ['nullable', 'file', 'extensions:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:512000'],
+        ]);
+
+        $data = [
+            'site_id' => $validated['site_id'] ?? null,
+            'contract_id' => $validated['contract_id'] ?? null,
+            'completed_date' => $validated['completed_date'],
+            'engineer_name' => $validated['engineer_name'] ?? null,
+            'status' => $validated['status'],
+            'summary' => $validated['summary'] ?? null,
+        ];
+
+        $dir = storage_path('app/public/ppm-reports');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        if ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            if ($file->isValid()) {
+                $originalName = $file->getClientOriginalName();
+                $ext = strtolower($file->getClientOriginalExtension());
+                $safeFilename = uniqid('ppm_', true) . ($ext ? '.' . $ext : '');
+                $file->move($dir, $safeFilename);
+                $data['attachment_path'] = 'ppm-reports/' . $safeFilename;
+                $data['attachment_name'] = $originalName;
+            }
+        } elseif ($request->filled('attachment_base64') && $request->filled('attachment_original_name')) {
+            $originalName = basename((string) $request->input('attachment_original_name'));
+            $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+            $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx'];
+            if (in_array($ext, $allowed, true)) {
+                $raw = (string) $request->input('attachment_base64');
+                if (str_contains($raw, ',')) {
+                    $raw = explode(',', $raw, 2)[1];
+                }
+                $binary = base64_decode($raw, true);
+                if ($binary !== false && strlen($binary) > 0) {
+                    $safeFilename = uniqid('ppm_', true) . '.' . $ext;
+                    file_put_contents($dir . DIRECTORY_SEPARATOR . $safeFilename, $binary);
+                    $data['attachment_path'] = 'ppm-reports/' . $safeFilename;
+                    $data['attachment_name'] = $originalName;
+                }
+            }
+        }
+
+        $ppmReport->update($data);
+
+        return redirect()
+            ->to(route('customers.show', $ppmReport->customer_id) . '#ppm-reports')
+            ->with('success', 'PPM report updated successfully.');
+    }
+
     public function download(PpmReport $ppmReport)
     {
         $fullPath = $ppmReport->attachment_path ? storage_path('app/public/' . $ppmReport->attachment_path) : null;

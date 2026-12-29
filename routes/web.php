@@ -53,6 +53,7 @@ Route::middleware(['auth', 'role:admin|engineer'])->group(function () {
 
     Route::resource('customers', CustomerController::class);
     Route::post('/customers/{customer}/ppm-reports', [PpmReportController::class, 'store'])->name('customers.ppm-reports.store');
+    Route::put('/ppm-reports/{ppmReport}', [PpmReportController::class, 'update'])->name('ppm-reports.update');
     Route::get('/ppm-reports/{ppmReport}/download', [PpmReportController::class, 'download'])->name('ppm-reports.download');
     Route::delete('/ppm-reports/{ppmReport}', [PpmReportController::class, 'destroy'])->name('ppm-reports.destroy');
     Route::get('/customers/{customer}/sites/{site}', [CustomerSiteController::class, 'show'])->name('customers.sites.show');

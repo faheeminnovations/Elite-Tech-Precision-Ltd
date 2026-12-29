@@ -483,11 +483,15 @@
                                             <span class="text-muted">None</span>
                                         @endif
                                     </td>
-                                    <td class="text-end">
-                                        <form action="{{ route('ppm-reports.destroy', $report) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this PPM report?');">
+                                    <td class="text-end text-nowrap">
+                                        <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1"
+                                                data-bs-toggle="modal" data-bs-target="#editPpmReportModal{{ $report->id }}" title="Edit Report">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <form action="{{ route('ppm-reports.destroy', $report) }}" method="POST" class="d-inline ppm-delete-form">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete Report">
+                                            <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" title="Delete Report" onclick="confirmPpmDelete(this.closest('form'))">
                                                 <i class="bi bi-trash"></i>
                                             </button>
                                         </form>
@@ -502,5 +506,107 @@
             @endif
         </div>
     </div>
+
+    <!-- Edit Modals for PPM Completed Reports -->
+    @foreach($ppmReports as $report)
+        <div class="modal fade" id="editPpmReportModal{{ $report->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form action="{{ route('ppm-reports.update', $report) }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        @method('PUT')
+                        <div class="modal-header">
+                            <h6 class="modal-title fw-bold">
+                                <i class="bi bi-pencil-square text-primary me-1"></i>Edit PPM Report ({{ optional($report->completed_date)->format('d M Y') }})
+                            </h6>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-2">
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold mb-1">Site</label>
+                                    <select name="site_id" class="form-select form-select-sm">
+                                        <option value="">All / General</option>
+                                        @foreach($sites as $s)
+                                            <option value="{{ $s->id }}" @selected($report->site_id == $s->id)>{{ $s->site_name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold mb-1">Contract Ref</label>
+                                    <select name="contract_id" class="form-select form-select-sm">
+                                        <option value="">None</option>
+                                        @foreach($customer->contracts as $c)
+                                            <option value="{{ $c->id }}" @selected($report->contract_id == $c->id)>{{ $c->contract_ref }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold mb-1">Completed Date <span class="text-danger">*</span></label>
+                                    <input type="date" name="completed_date" class="form-control form-control-sm" value="{{ optional($report->completed_date)->toDateString() }}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-semibold mb-1">Status <span class="text-danger">*</span></label>
+                                    <select name="status" class="form-select form-select-sm" required>
+                                        <option value="completed" @selected($report->status === 'completed')>Completed</option>
+                                        <option value="attended_not_completed" @selected($report->status === 'attended_not_completed')>Attended but Not Completed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold mb-1">Engineer Name</label>
+                                    <input type="text" name="engineer_name" class="form-control form-control-sm" value="{{ $report->engineer_name }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold mb-1">Replace / Add Attachment</label>
+                                    <input type="file" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                                    @if($report->attachment_path)
+                                        <div class="small mt-1">
+                                            Current: <a href="{{ route('ppm-reports.download', $report) }}">{{ $report->attachment_name ?: 'Download' }}</a>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label small fw-semibold mb-1">Summary / Notes</label>
+                                    <textarea name="summary" class="form-control form-control-sm" rows="4">{{ strip_tags($report->summary ?? '') }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-sm fw-semibold px-3">
+                                <i class="bi bi-check-lg me-1"></i>Update Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endforeach
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function confirmPpmDelete(form) {
+            if (typeof Swal === 'undefined') {
+                if (confirm('Delete this PPM report?')) {
+                    form.submit();
+                }
+                return;
+            }
+            Swal.fire({
+                title: 'Delete PPM Report?',
+                text: 'Are you sure you want to delete this PPM report?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626',
+                cancelButtonColor: '#64748b',
+                confirmButtonText: 'Yes, delete it',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+    </script>
 </div>
 </x-app-layout>
