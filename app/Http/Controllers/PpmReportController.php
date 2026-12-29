@@ -34,7 +34,15 @@ class PpmReportController extends Controller
             'created_by' => auth()->id(),
         ];
 
-        if ($request->hasFile('attachment')) {
+        $hasFile = $request->hasFile('attachment');
+        \Illuminate\Support\Facades\Log::info('PPM report store called', [
+            'customer_id' => $customer->id,
+            'hasFile' => $hasFile,
+            'files' => $_FILES,
+            'content_type' => $request->header('Content-Type'),
+        ]);
+
+        if ($hasFile) {
             $file = $request->file('attachment');
             if (! $file->isValid()) {
                 return back()
