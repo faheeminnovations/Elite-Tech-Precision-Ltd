@@ -22,6 +22,10 @@ class PpmReportController extends Controller
             'engineer_name' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:completed,attended_not_completed'],
             'summary' => ['nullable', 'string', 'max:10000'],
+            'operative_name' => ['nullable', 'string', 'max:255'],
+            'operative_signature' => ['nullable', 'string'],
+            'customer_signer_name' => ['nullable', 'string', 'max:255'],
+            'customer_signature' => ['nullable', 'string'],
             'attachment' => ['nullable', 'file', 'extensions:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:512000'],
         ]);
 
@@ -34,6 +38,10 @@ class PpmReportController extends Controller
             'engineer_name' => $validated['engineer_name'] ?? null,
             'status' => $validated['status'],
             'summary' => $validated['summary'] ?? null,
+            'operative_name' => $validated['operative_name'] ?? null,
+            'operative_signature' => $validated['operative_signature'] ?? null,
+            'customer_signer_name' => $validated['customer_signer_name'] ?? null,
+            'customer_signature' => $validated['customer_signature'] ?? null,
             'created_by' => auth()->id(),
         ];
 
@@ -115,6 +123,10 @@ class PpmReportController extends Controller
             'engineer_name' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:completed,attended_not_completed'],
             'summary' => ['nullable', 'string', 'max:10000'],
+            'operative_name' => ['nullable', 'string', 'max:255'],
+            'operative_signature' => ['nullable', 'string'],
+            'customer_signer_name' => ['nullable', 'string', 'max:255'],
+            'customer_signature' => ['nullable', 'string'],
             'attachment' => ['nullable', 'file', 'extensions:pdf,jpg,jpeg,png,doc,docx,txt,csv,xls,xlsx', 'max:512000'],
         ]);
 

@@ -434,6 +434,26 @@
                         </div>
                         <textarea name="summary" id="ppmSummaryInput" class="d-none">{{ old('summary') }}</textarea>
                     </div>
+
+                    <!-- Signatures (Operative & Customer) -->
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1">Operative Signature</label>
+                        <input type="text" name="operative_name" class="form-control form-control-sm mb-1" placeholder="Operative Name (e.g. Shane O'Brien)">
+                        <div class="border rounded-2 bg-white position-relative">
+                            <canvas id="opSigCanvas" height="110" style="width:100%; height:110px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 position-absolute top-0 end-0 m-1" onclick="clearSig('opSigCanvas', 'opSigInput')">Clear</button>
+                        </div>
+                        <input type="hidden" name="operative_signature" id="opSigInput">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1">Customer Signature</label>
+                        <input type="text" name="customer_signer_name" class="form-control form-control-sm mb-1" placeholder="Customer Signer Name (e.g. Christina)">
+                        <div class="border rounded-2 bg-white position-relative">
+                            <canvas id="custSigCanvas" height="110" style="width:100%; height:110px; touch-action:none; cursor:crosshair; display:block;"></canvas>
+                            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2 position-absolute top-0 end-0 m-1" onclick="clearSig('custSigCanvas', 'custSigInput')">Clear</button>
+                        </div>
+                        <input type="hidden" name="customer_signature" id="custSigInput">
+                    </div>
                 </div>
                 <div class="mt-3 text-end">
                     <button type="submit" class="btn btn-success btn-sm fw-semibold px-4">
@@ -465,6 +485,68 @@
                 document.getElementById('ppmReportForm')?.addEventListener('submit', function () {
                     document.getElementById('ppmSummaryInput').value = document.getElementById('ppmSummaryEditor').innerHTML;
                 });
+
+                function initSigPad(canvasId, inputId) {
+                    const canvas = document.getElementById(canvasId);
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    let drawing = false;
+                    let hasInk = false;
+
+                    function resize() {
+                        const rect = canvas.getBoundingClientRect();
+                        if (rect.width > 0) {
+                            canvas.width = rect.width;
+                            canvas.height = 110;
+                        }
+                    }
+                    resize();
+
+                    function getPos(e) {
+                        const rect = canvas.getBoundingClientRect();
+                        const src = e.touches ? e.touches[0] : e;
+                        return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+                    }
+                    function start(e) {
+                        drawing = true;
+                        hasInk = true;
+                        const p = getPos(e);
+                        ctx.beginPath();
+                        ctx.moveTo(p.x, p.y);
+                        e.preventDefault();
+                    }
+                    function move(e) {
+                        if (!drawing) return;
+                        const p = getPos(e);
+                        ctx.lineWidth = 2;
+                        ctx.lineCap = 'round';
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                        e.preventDefault();
+                    }
+                    function end() {
+                        if (!drawing) return;
+                        drawing = false;
+                        if (hasInk) {
+                            document.getElementById(inputId).value = canvas.toDataURL('image/png');
+                        }
+                    }
+                    canvas.addEventListener('mousedown', start);
+                    canvas.addEventListener('mousemove', move);
+                    window.addEventListener('mouseup', end);
+                    canvas.addEventListener('touchstart', start, { passive: false });
+                    canvas.addEventListener('touchmove', move, { passive: false });
+                    window.addEventListener('touchend', end);
+                }
+                function clearSig(canvasId, inputId) {
+                    const canvas = document.getElementById(canvasId);
+                    if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                    const inp = document.getElementById(inputId);
+                    if (inp) inp.value = '';
+                }
+                initSigPad('opSigCanvas', 'opSigInput');
+                initSigPad('custSigCanvas', 'custSigInput');
             </script>
 
             @if($ppmReports->isNotEmpty())
