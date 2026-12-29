@@ -27,9 +27,9 @@ class SearchController extends Controller
 
             $results = [
                 'customers' => Customer::filter($filters)->orderBy('name')->limit(15)->get(),
-                'contracts' => Contract::filter($filters)->orderBy('customer_name')->limit(15)->get(),
-                'services' => Service::filter($filters)->orderBy('visit_date', 'desc')->limit(15)->get(),
-                'responses' => Response::filter($filters)->orderBy('ppm_due', 'desc')->limit(15)->get(),
+                'contracts' => Contract::whereHas('customer')->filter($filters)->orderBy('customer_name')->limit(15)->get(),
+                'services' => Service::whereHas('customer')->filter($filters)->orderBy('visit_date', 'desc')->limit(15)->get(),
+                'responses' => Response::whereHas('customer')->filter($filters)->orderBy('ppm_due', 'desc')->limit(15)->get(),
             ];
         }
 

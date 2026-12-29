@@ -25,6 +25,11 @@ class ResponseController extends Controller
         $filters = $request->only(['search', 'response', 'date_from', 'date_to']);
 
         $responses = Response::query()
+            ->whereHas('customer')
+            ->where(function ($q) {
+                $q->whereNull('contract_id')
+                  ->orWhereHas('contract');
+            })
             ->filter($filters)
             ->latest()
             ->get();

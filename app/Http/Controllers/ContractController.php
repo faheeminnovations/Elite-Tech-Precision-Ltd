@@ -28,22 +28,25 @@ class ContractController extends Controller
         $filters = $request->only(['search', 'status', 'area', 'frequency', 'date_from', 'date_to']);
 
         $contracts = Contract::query()
+            ->whereHas('customer')
             ->filter($filters)
             ->orderBy('next_ppm_due')
             ->paginate(30)
             ->withQueryString()
             ->onEachSide(1);
 
+        $liveBase = fn () => Contract::whereHas('customer');
         $statusTabs = [
-            'all' => ['label' => 'All', 'count' => Contract::count()],
-            'active' => ['label' => 'Active', 'count' => Contract::where('status', 'active')->count()],
-            'expiring' => ['label' => 'Expiring', 'count' => Contract::where('status', 'expiring')->count()],
-            'expired' => ['label' => 'Expired', 'count' => Contract::where('status', 'expired')->count()],
-            'cancelled' => ['label' => 'Cancelled', 'count' => Contract::where('status', 'cancelled')->count()],
-            'overdue' => ['label' => 'Overdue', 'count' => Contract::where('status', 'overdue')->count()],
+            'all' => ['label' => 'All', 'count' => $liveBase()->count()],
+            'active' => ['label' => 'Active', 'count' => $liveBase()->where('status', 'active')->count()],
+            'expiring' => ['label' => 'Expiring', 'count' => $liveBase()->where('status', 'expiring')->count()],
+            'expired' => ['label' => 'Expired', 'count' => $liveBase()->where('status', 'expired')->count()],
+            'cancelled' => ['label' => 'Cancelled', 'count' => $liveBase()->where('status', 'cancelled')->count()],
+            'overdue' => ['label' => 'Overdue', 'count' => $liveBase()->where('status', 'overdue')->count()],
         ];
 
         $areas = Contract::query()
+            ->whereHas('customer')
             ->whereNotNull('area')
             ->distinct()
             ->orderBy('area')

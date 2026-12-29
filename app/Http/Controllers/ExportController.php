@@ -52,6 +52,7 @@ class ExportController extends Controller
     public function contracts(Request $request): StreamedResponse
     {
         $contracts = Contract::query()
+            ->whereHas('customer')
             ->filter($request->only(['search', 'status', 'area', 'frequency', 'date_from', 'date_to']))
             ->orderBy('next_ppm_due')
             ->get();
@@ -90,6 +91,7 @@ class ExportController extends Controller
     public function services(Request $request): StreamedResponse
     {
         $services = Service::query()
+            ->whereHas('customer')
             ->filter($request->only(['search', 'status', 'engineer_id', 'service_type', 'date_from', 'date_to']))
             ->latest()
             ->get();
@@ -130,6 +132,7 @@ class ExportController extends Controller
     public function responses(Request $request): StreamedResponse
     {
         $responses = Response::query()
+            ->whereHas('customer')
             ->filter($request->only(['search', 'response', 'date_from', 'date_to']))
             ->when($request->get('search'), fn ($q) => $q->where('customer_name', $request->get('search')))
             ->latest()
@@ -267,6 +270,7 @@ class ExportController extends Controller
 
         $rows = $engineers->map(function (User $eng) use ($dateFrom, $dateTo) {
             $jobs = Service::query()
+                ->whereHas('customer')
                 ->where('engineer_id', $eng->id)
                 ->when($dateFrom, fn ($q) => $q->whereDate('visit_date', '>=', $dateFrom))
                 ->when($dateTo, fn ($q) => $q->whereDate('visit_date', '<=', $dateTo))
@@ -349,6 +353,7 @@ class ExportController extends Controller
     private function exportContracts(array $filters, string $slug, ?string $category = null): StreamedResponse
     {
         $contracts = Contract::query()
+            ->whereHas('customer')
             ->filter($filters)
             ->orderBy('next_ppm_due')
             ->get();

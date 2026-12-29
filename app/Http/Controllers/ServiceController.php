@@ -29,6 +29,7 @@ class ServiceController extends Controller
         $filters = $request->only(['search', 'status', 'engineer', 'engineer_id', 'service_type', 'area', 'date_from', 'date_to']);
 
         $services = Service::query()
+            ->whereHas('customer')
             ->with('engineer')
             ->filter($filters)
             ->latest()
