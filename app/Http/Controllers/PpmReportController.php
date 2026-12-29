@@ -54,6 +54,32 @@ class PpmReportController extends Controller
             $file->move($dir, $safeFilename);
             $data['attachment_path'] = 'ppm-reports/' . $safeFilename;
             $data['attachment_name'] = $originalName;
+        } elseif ($request->filled('attachment_base64') && $request->filled('attachment_original_name')) {
+            $originalName = basename((string) $request->input('attachment_original_name'));
+            $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+            $allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'txt', 'csv', 'xls', 'xlsx'];
+            if (! in_array($ext, $allowed, true)) {
+                return back()->withInput()->withErrors(['attachment' => 'Invalid file type.']);
+            }
+
+            $raw = (string) $request->input('attachment_base64');
+            if (str_contains($raw, ',')) {
+                $raw = explode(',', $raw, 2)[1];
+            }
+            $binary = base64_decode($raw, true);
+            if ($binary === false || strlen($binary) === 0) {
+                return back()->withInput()->withErrors(['attachment' => 'Could not decode uploaded file.']);
+            }
+
+            $dir = storage_path('app/public/ppm-reports');
+            if (! is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+
+            $safeFilename = uniqid('ppm_', true) . '.' . $ext;
+            file_put_contents($dir . DIRECTORY_SEPARATOR . $safeFilename, $binary);
+            $data['attachment_path'] = 'ppm-reports/' . $safeFilename;
+            $data['attachment_name'] = $originalName;
         }
 
         $report = PpmReport::create($data);

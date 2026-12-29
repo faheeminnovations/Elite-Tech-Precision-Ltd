@@ -393,7 +393,9 @@
                     </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold mb-1">Attachment (PDF / Image / Doc / TXT / Excel)</label>
-                        <input type="file" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                        <input type="file" id="ppmAttachmentInput" name="attachment" class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                        <input type="hidden" name="attachment_base64" id="ppmAttachmentBase64">
+                        <input type="hidden" name="attachment_original_name" id="ppmAttachmentName">
                     </div>
                     <div class="col-12">
                         <label class="form-label small fw-semibold mb-1">Summary / Notes</label>
@@ -425,6 +427,20 @@
                     document.execCommand(cmd, false, null);
                     document.getElementById('ppmSummaryInput').value = editor.innerHTML;
                 }
+                document.getElementById('ppmAttachmentInput')?.addEventListener('change', function () {
+                    const file = this.files && this.files[0];
+                    if (!file) {
+                        document.getElementById('ppmAttachmentBase64').value = '';
+                        document.getElementById('ppmAttachmentName').value = '';
+                        return;
+                    }
+                    document.getElementById('ppmAttachmentName').value = file.name;
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        document.getElementById('ppmAttachmentBase64').value = e.target.result || '';
+                    };
+                    reader.readAsDataURL(file);
+                });
                 document.getElementById('ppmReportForm')?.addEventListener('submit', function () {
                     document.getElementById('ppmSummaryInput').value = document.getElementById('ppmSummaryEditor').innerHTML;
                 });
