@@ -6,10 +6,10 @@
         'customerSites.doors',
         'customerSites.contracts.doors',
         'customerSites.services.engineer',
-        'customerSites.responses',
+        'customerSites.responses.contract',
         'contracts',
         'services',
-        'responses',
+        'responses.contract',
         'ppmReports.site',
         'ppmReports.contract',
     ]);
@@ -17,7 +17,9 @@
     $totalDoors = $sites->sum(fn ($s) => $s->doors->count());
     $totalContracts = $customer->contracts->count();
     $totalServices = $customer->services->count();
-    $pendingResponses = $customer->responses->where('response', 'awaiting')->count();
+    $pendingResponses = $customer->responses
+        ->filter(fn ($r) => $r->response === 'awaiting' && (! $r->contract_id || ($r->contract && ! $r->contract->trashed())))
+        ->count();
     $ppmReports = $customer->ppmReports;
 @endphp
 
@@ -300,7 +302,10 @@
 
                         <div class="col-md-6">
                             <div class="cw-section-title"><i class="bi bi-envelope-check me-1"></i>Customer Responses</div>
-                            @forelse($site->responses as $resp)
+                            @php
+                                $activeSiteResponses = $site->responses->filter(fn ($r) => ! $r->contract_id || ($r->contract && ! $r->contract->trashed()));
+                            @endphp
+                            @forelse($activeSiteResponses as $resp)
                                 <div class="border rounded-3 p-2 mb-2 small d-flex justify-content-between align-items-center">
                                     <div>
                                         <div class="fw-semibold">{{ $resp->contract_ref ?: $resp->job_ref ?: 'General Response' }}</div>
