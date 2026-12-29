@@ -32,8 +32,8 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Secure Signed URL Customer Reminder Portal (NOT publicly browsable — cryptographically signed only)
-Route::middleware('signed')->prefix('portal')->name('portal.')->group(function () {
+// Customer Reminder Portal (no login required — accessible directly from email links)
+Route::prefix('portal')->name('portal.')->group(function () {
     Route::get('/reminder/{contract}', [ReminderPortalController::class, 'show'])->name('reminder.show');
     Route::post('/reminder/{contract}/respond', [ReminderPortalController::class, 'respond'])->name('reminder.respond');
     Route::get('/reminder/{contract}/action/{action}', [ReminderPortalController::class, 'respondDirect'])->name('reminder.action');
