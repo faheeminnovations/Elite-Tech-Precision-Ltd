@@ -13,13 +13,6 @@ class PpmReportController extends Controller
 {
     public function store(Request $request, Customer $customer): RedirectResponse
     {
-        \Illuminate\Support\Facades\Log::info('PPM report store called', [
-            'customer_id' => $customer->id,
-            'hasFile' => $request->hasFile('attachment'),
-            'files' => $_FILES,
-            'content_type' => $request->header('Content-Type'),
-        ]);
-
         $validated = $request->validate([
             'site_id' => ['nullable', 'exists:customer_sites,id'],
             'contract_id' => ['nullable', 'exists:contracts,id'],
@@ -63,11 +56,15 @@ class PpmReportController extends Controller
             $data['attachment_name'] = $originalName;
         }
 
-        PpmReport::create($data);
+        $report = PpmReport::create($data);
+
+        $msg = $report->attachment_name
+            ? "PPM report saved with attachment: {$report->attachment_name}"
+            : 'PPM report saved (no file was attached/received by server).';
 
         return redirect()
             ->to(route('customers.show', $customer) . '#ppm-reports')
-            ->with('success', 'PPM completed report recorded successfully.');
+            ->with('success', $msg);
     }
 
     public function download(PpmReport $ppmReport)
