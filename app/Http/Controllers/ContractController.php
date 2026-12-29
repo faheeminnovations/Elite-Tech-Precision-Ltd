@@ -61,6 +61,50 @@ class ContractController extends Controller
         ]);
     }
 
+    public function quickAdd(Request $request)
+    {
+        try {
+            $validated = $request->validate([
+                'customer_id' => ['required', 'exists:customers,id'],
+                'site_id' => ['nullable', 'exists:customer_sites,id'],
+                'contract_ref' => ['required', 'string', 'max:255'],
+                'frequency' => ['nullable', 'string', 'max:100'],
+                'next_ppm_due' => ['nullable', 'date'],
+            ]);
+
+            $customer = \App\Models\Customer::findOrFail($validated['customer_id']);
+            $site = ! empty($validated['site_id']) ? \App\Models\CustomerSite::find($validated['site_id']) : null;
+
+            $contract = Contract::create([
+                'customer_id' => $customer->id,
+                'customer_name' => $customer->name,
+                'site_id' => $site?->id,
+                'site_name' => $site?->site_name,
+                'region_id' => $site?->region_id ?? $customer->primary_region_id,
+                'area' => $site?->area ?? $customer->region,
+                'contract_ref' => $validated['contract_ref'],
+                'job_ref' => $validated['contract_ref'],
+                'frequency' => $validated['frequency'] ?: 'Custom Date',
+                'next_ppm_due' => $validated['next_ppm_due'] ?? null,
+                'status' => 'active',
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Contract added successfully.',
+                'contract' => [
+                    'id' => $contract->id,
+                    'contract_ref' => $contract->contract_ref,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
+        }
+    }
+
     public function create(): View
     {
         $customers = Customer::with(['customerSites', 'customerSites.doors'])->orderBy('name')->get();

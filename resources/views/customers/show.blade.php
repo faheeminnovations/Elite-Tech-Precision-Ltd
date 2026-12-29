@@ -371,12 +371,17 @@
                     </div>
                     <div class="col-md-3">
                         <label class="form-label small fw-semibold mb-1">Contract Ref</label>
-                        <select name="contract_id" class="form-select form-select-sm">
-                            <option value="">None</option>
-                            @foreach($customer->contracts as $c)
-                                <option value="{{ $c->id }}">{{ $c->contract_ref }}</option>
-                            @endforeach
-                        </select>
+                        <div class="input-group input-group-sm">
+                            <select name="contract_id" id="ppmContractSelect" class="form-select form-select-sm">
+                                <option value="">None</option>
+                                @foreach($customer->contracts as $c)
+                                    <option value="{{ $c->id }}">{{ $c->contract_ref }}</option>
+                                @endforeach
+                            </select>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#quickAddContractModal" title="Add New Contract Ref">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small fw-semibold mb-1">Visit Date <span class="text-danger">*</span></label>
@@ -622,6 +627,51 @@
         </div>
     @endforeach
 
+    <!-- Quick Add Contract Ref Modal -->
+    <div class="modal fade" id="quickAddContractModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <form id="quickAddContractForm">
+                    @csrf
+                    <div class="modal-header py-2">
+                        <h6 class="modal-title fw-bold mb-0"><i class="bi bi-file-earmark-plus-fill text-primary me-1"></i>Quick Add Contract Ref</h6>
+                        <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div id="quickAddContractError" class="alert alert-danger py-1 px-2 small d-none"></div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Contract Ref <span class="text-danger">*</span></label>
+                            <input type="text" id="qaContractRef" class="form-control form-control-sm" placeholder="e.g. CNT-12345" required>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Site <span class="text-muted">(Optional)</span></label>
+                            <select id="qaContractSite" class="form-select form-select-sm">
+                                <option value="">All / General</option>
+                                @foreach($sites as $s)
+                                    <option value="{{ $s->id }}">{{ $s->site_name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small fw-semibold mb-1">Frequency <span class="text-muted">(Optional)</span></label>
+                            <input type="text" id="qaContractFreq" class="form-control form-control-sm" value="Custom Date" placeholder="e.g. 6 Months, Annual">
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label small fw-semibold mb-1">Next PPM Due <span class="text-muted">(Optional)</span></label>
+                            <input type="date" id="qaContractDue" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" id="qaContractSubmit" class="btn btn-primary btn-sm fw-semibold">
+                            <i class="bi bi-plus-lg me-1"></i>Add
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <!-- Quick Add Engineer Modal -->
     <div class="modal fade" id="quickAddEngineerModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-sm modal-dialog-centered">
@@ -660,6 +710,52 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        document.getElementById('quickAddContractForm')?.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const errBox = document.getElementById('quickAddContractError');
+            const btn = document.getElementById('qaContractSubmit');
+            errBox.classList.add('d-none');
+            btn.disabled = true;
+
+            try {
+                const res = await fetch("{{ route('contracts.quick-add') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        customer_id: {{ $customer->id }},
+                        site_id: document.getElementById('qaContractSite').value || null,
+                        contract_ref: document.getElementById('qaContractRef').value.trim(),
+                        frequency: document.getElementById('qaContractFreq').value.trim() || 'Custom Date',
+                        next_ppm_due: document.getElementById('qaContractDue').value || null,
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    errBox.textContent = data.message || 'Could not add contract.';
+                    errBox.classList.remove('d-none');
+                } else {
+                    const select = document.getElementById('ppmContractSelect');
+                    const opt = document.createElement('option');
+                    opt.value = data.contract.id;
+                    opt.textContent = data.contract.contract_ref;
+                    opt.selected = true;
+                    select.appendChild(opt);
+                    this.reset();
+                    document.getElementById('qaContractFreq').value = 'Custom Date';
+                    bootstrap.Modal.getInstance(document.getElementById('quickAddContractModal'))?.hide();
+                }
+            } catch (err) {
+                errBox.textContent = 'Network error. Please try again.';
+                errBox.classList.remove('d-none');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
         document.getElementById('quickAddEngineerForm')?.addEventListener('submit', async function (e) {
             e.preventDefault();
             const errBox = document.getElementById('quickAddEngineerError');

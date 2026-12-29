@@ -54,6 +54,7 @@ Route::middleware(['auth', 'role:admin|engineer'])->group(function () {
     Route::resource('customers', CustomerController::class);
     Route::post('/customers/{customer}/ppm-reports', [PpmReportController::class, 'store'])->name('customers.ppm-reports.store');
     Route::post('/engineers/quick-add', [UserController::class, 'quickAddEngineer'])->name('engineers.quick-add');
+    Route::post('/contracts/quick-add', [ContractController::class, 'quickAdd'])->name('contracts.quick-add');
     Route::put('/ppm-reports/{ppmReport}', [PpmReportController::class, 'update'])->name('ppm-reports.update');
     Route::get('/ppm-reports/{ppmReport}/download', [PpmReportController::class, 'download'])->name('ppm-reports.download');
     Route::get('/ppm-report-attachments/{attachment}/download', [PpmReportController::class, 'downloadAttachment'])->name('ppm-reports.attachments.download');
