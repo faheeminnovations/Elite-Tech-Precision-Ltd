@@ -221,6 +221,34 @@ class PpmReportController extends Controller
             }
         }
 
+        // Base64 fallback for multiple files (when server/proxy strips $_FILES)
+        $b64List = (array) $request->input('attachments_base64', []);
+        $nameList = (array) $request->input('attachments_names', []);
+        foreach ($b64List as $idx => $raw) {
+            if (! $raw || ! isset($nameList[$idx])) {
+                continue;
+            }
+            $originalName = basename((string) $nameList[$idx]);
+            $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+            if (! in_array($ext, $allowed, true)) {
+                continue;
+            }
+            if (str_contains($raw, ',')) {
+                $raw = explode(',', $raw, 2)[1];
+            }
+            $binary = base64_decode($raw, true);
+            if ($binary === false || strlen($binary) === 0) {
+                continue;
+            }
+            $safeFilename = uniqid('ppm_', true) . '.' . $ext;
+            file_put_contents($dir . DIRECTORY_SEPARATOR . $safeFilename, $binary);
+            $report->attachments()->create([
+                'file_path' => 'ppm-reports/' . $safeFilename,
+                'file_name' => $originalName,
+            ]);
+            $count++;
+        }
+
         return $count;
     }
 

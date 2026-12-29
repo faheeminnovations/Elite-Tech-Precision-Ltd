@@ -567,7 +567,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold mb-1">Add More Attachments (Multiple)</label>
-                                    <input type="file" name="attachments[]" multiple class="form-control form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                                    <input type="file" name="attachments[]" multiple class="form-control form-control-sm ppm-multi-file-input" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.csv,.xls,.xlsx">
+                                    <div class="ppm-multi-file-hidden"></div>
                                     @if($report->attachment_path || $report->attachments->isNotEmpty())
                                         <div class="d-flex flex-wrap gap-1 mt-1">
                                             @if($report->attachment_path)
@@ -603,6 +604,30 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
+        document.querySelectorAll('.ppm-multi-file-input').forEach(function (input) {
+            input.addEventListener('change', function () {
+                const container = this.parentElement.querySelector('.ppm-multi-file-hidden');
+                if (!container) return;
+                container.innerHTML = '';
+                Array.from(this.files || []).forEach(function (file) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        const b64 = document.createElement('input');
+                        b64.type = 'hidden';
+                        b64.name = 'attachments_base64[]';
+                        b64.value = e.target.result || '';
+                        const nm = document.createElement('input');
+                        nm.type = 'hidden';
+                        nm.name = 'attachments_names[]';
+                        nm.value = file.name;
+                        container.appendChild(b64);
+                        container.appendChild(nm);
+                    };
+                    reader.readAsDataURL(file);
+                });
+            });
+        });
+
         function confirmPpmDelete(form) {
             if (typeof Swal === 'undefined') {
                 if (confirm('Delete this PPM report?')) {
