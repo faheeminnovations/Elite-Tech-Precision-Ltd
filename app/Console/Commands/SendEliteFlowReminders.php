@@ -173,7 +173,8 @@ class SendEliteFlowReminders extends Command
                     $sent++;
                     continue;
                 }
-                $this->sendAndLog($contract, $recipient, new OverdueContractReminderMail($contract), $today, $sent, $failed);
+                $daysOverdue = $contract->next_ppm_due ? (int) $contract->next_ppm_due->diffInDays($today) : 0;
+                $this->sendAndLog($contract, $recipient, new OverdueContractReminderMail($contract, $contract->customer, $daysOverdue), $today, $sent, $failed);
             }
         }
 
