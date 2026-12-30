@@ -74,9 +74,8 @@ class SendEliteFlowReminders extends Command
                     $daysUntilDue = $contract->next_ppm_due ? (int) now()->diffInDays($contract->next_ppm_due, false) : 0;
                     Mail::to($recipient)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'customer'));
 
-                    // Also send internal copy to service email
-                    $internalEmails = array_filter(array_map('trim', explode(',', config('app.internal_reminder_email', 'elitetech.irl@gmail.com'))));
-                    foreach ($internalEmails as $internalEmail) {
+                    // Also send internal copy to configured team/sales/info emails
+                    foreach ($this->getInternalEmails() as $internalEmail) {
                         if (strcasecmp($internalEmail, $recipient) !== 0) {
                             Mail::to($internalEmail)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'internal'));
                         }
@@ -252,6 +251,12 @@ class SendEliteFlowReminders extends Command
                 ]);
                 try {
                     Mail::to($recipient)->send(new ResponsePendingReminderMail($resp));
+
+                    foreach ($this->getInternalEmails() as $internalEmail) {
+                        if (strcasecmp($internalEmail, $recipient) !== 0) {
+                            Mail::to($internalEmail)->send(new ResponsePendingReminderMail($resp));
+                        }
+                    }
                     $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
                     $resp->update(['reminder_sent' => $today]);
                     $sent++;
@@ -280,9 +285,8 @@ class SendEliteFlowReminders extends Command
         try {
             Mail::to($recipient)->send($mailable);
 
-            // Also send copy to internal service email
-            $internalEmails = array_filter(array_map('trim', explode(',', config('app.internal_reminder_email', 'elitetech.irl@gmail.com'))));
-            foreach ($internalEmails as $internalEmail) {
+            // Also send copy to configured internal team/sales/info emails
+            foreach ($this->getInternalEmails() as $internalEmail) {
                 if (strcasecmp($internalEmail, $recipient) !== 0) {
                     Mail::to($internalEmail)->send(clone $mailable);
                 }
@@ -298,6 +302,24 @@ class SendEliteFlowReminders extends Command
             $log->update(['status' => NotificationLog::STATUS_FAILED, 'error_message' => $e->getMessage()]);
             $failed++;
         }
+    }
+
+    private function getInternalEmails(): array
+    {
+        $combinedRaw = implode(',', array_filter([
+            (string) config('app.internal_reminder_email', ''),
+            (string) config('app.mail_notification_address', ''),
+        ]));
+
+        $emails = [];
+        foreach (explode(',', $combinedRaw) as $rawEmail) {
+            $email = trim($rawEmail);
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) && !in_array(strtolower($email), array_map('strtolower', $emails), true)) {
+                $emails[] = $email;
+            }
+        }
+
+        return $emails;
     }
 
     private function calculateNextEmailDue(?string $frequency, Carbon $from): Carbon

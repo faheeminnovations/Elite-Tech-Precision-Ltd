@@ -76,7 +76,7 @@ class SendMailingNotificationJob implements ShouldQueue
             // CC both internal reminder inbox AND configured reminder/sales emails (supports comma-separated lists)
             $combinedRaw = implode(',', array_filter([
                 (string) config('app.internal_reminder_email', ''),
-                (string) env('MAIL_NOTIFICATION_ADDRESS', ''),
+                (string) config('app.mail_notification_address', ''),
             ]));
             $ccEmails = [];
             foreach (explode(',', $combinedRaw) as $rawEmail) {

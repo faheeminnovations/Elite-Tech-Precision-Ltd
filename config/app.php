@@ -96,6 +96,8 @@ return [
 
     'internal_reminder_email' => env('INTERNAL_REMINDER_EMAIL', 'elitetech.irl@gmail.com'),
 
+    'mail_notification_address' => env('MAIL_NOTIFICATION_ADDRESS', ''),
+
     /*
     |--------------------------------------------------------------------------
     | Encryption Key

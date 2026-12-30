@@ -66,8 +66,11 @@ class SendPPMReminders extends Command
             return 0;
         }
         
-        $internalEmail = config('app.internal_reminder_email', 'elitetech.irl@gmail.com');
-        $internalEmails = explode(',', $internalEmail);
+        $combinedInternal = implode(',', array_filter([
+            (string) config('app.internal_reminder_email', 'elitetech.irl@gmail.com'),
+            (string) config('app.mail_notification_address', ''),
+        ]));
+        $internalEmails = array_values(array_unique(array_filter(array_map('trim', explode(',', $combinedInternal)))));
         
         // Send overdue PPM reminders
         foreach ($overdueContracts as $contract) {
