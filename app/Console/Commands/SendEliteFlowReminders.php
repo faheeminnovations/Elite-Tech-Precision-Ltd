@@ -34,7 +34,7 @@ class SendEliteFlowReminders extends Command
 
         // 1. PPM Reminders (customer_ppm_reminder / internal_ppm_reminder)
         if (EmailNotificationSetting::isEnabled('customer_ppm_reminder') || EmailNotificationSetting::isEnabled('internal_ppm_reminder')) {
-            $contracts = Contract::with(['customer', 'site', 'region'])
+            Contract::with(['customer', 'site', 'region'])
                 ->whereHas('customer')
                 ->whereNotNull('next_ppm_due')
                 ->whereDate('next_ppm_due', '<=', $today->copy()->addDays(30))
@@ -47,76 +47,76 @@ class SendEliteFlowReminders extends Command
                         ->orWhereDate('next_email_due', '<=', $today);
                 })
                 ->whereNotIn('status', ['cancelled', 'expired'])
-                ->get();
+                ->chunkById(500, function ($contracts) use ($dryRun, $today, &$sent, &$skipped, &$failed) {
+                    foreach ($contracts as $contract) {
+                        $recipient = $contract->customer_email ?: $contract->site?->email ?: $contract->customer?->email;
+                        if (! $recipient) {
+                            $skipped++;
+                            continue;
+                        }
 
-            foreach ($contracts as $contract) {
-                $recipient = $contract->customer_email ?: $contract->site?->email ?: $contract->customer?->email;
-                if (! $recipient) {
-                    $skipped++;
-                    continue;
-                }
+                        if ($dryRun) {
+                            $this->line("[DRY RUN] Would send PPM reminder to {$recipient} for Contract #{$contract->id} ({$contract->contract_ref})");
+                            $sent++;
+                            continue;
+                        }
 
-                if ($dryRun) {
-                    $this->line("[DRY RUN] Would send PPM reminder to {$recipient} for Contract #{$contract->id} ({$contract->contract_ref})");
-                    $sent++;
-                    continue;
-                }
+                        $log = NotificationLog::create([
+                            'notifiable_type' => Contract::class,
+                            'notifiable_id' => $contract->id,
+                            'recipient_email' => $recipient,
+                            'status' => NotificationLog::STATUS_PENDING,
+                            'scheduled_for' => now(),
+                        ]);
 
-                $log = NotificationLog::create([
-                    'notifiable_type' => Contract::class,
-                    'notifiable_id' => $contract->id,
-                    'recipient_email' => $recipient,
-                    'status' => NotificationLog::STATUS_PENDING,
-                    'scheduled_for' => now(),
-                ]);
+                        try {
+                            $daysUntilDue = $contract->next_ppm_due ? (int) round(now()->startOfDay()->diffInDays($contract->next_ppm_due->startOfDay(), false)) : 0;
+                            Mail::to($recipient)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'customer'));
 
-                try {
-                    $daysUntilDue = $contract->next_ppm_due ? (int) now()->diffInDays($contract->next_ppm_due, false) : 0;
-                    Mail::to($recipient)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'customer'));
+                            // Also send internal copy to configured team/sales/info emails
+                            foreach ($this->getInternalEmails() as $internalEmail) {
+                                if (strcasecmp($internalEmail, $recipient) !== 0) {
+                                    Mail::to($internalEmail)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'internal'));
+                                }
+                            }
 
-                    // Also send internal copy to configured team/sales/info emails
-                    foreach ($this->getInternalEmails() as $internalEmail) {
-                        if (strcasecmp($internalEmail, $recipient) !== 0) {
-                            Mail::to($internalEmail)->send(new PPMReminderMail($contract, $contract->customer, $daysUntilDue, 'internal'));
+                            $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
+
+                            $nextDue = $this->calculateNextEmailDue($contract->mailing_frequency, $today);
+                            $contract->update([
+                                'last_email_sent' => $today,
+                                'next_email_due' => $nextDue,
+                            ]);
+
+                            // Ensure an awaiting response row exists linked via FKs
+                            Response::updateOrCreate(
+                                [
+                                    'contract_id' => $contract->id,
+                                    'ppm_due' => $contract->next_ppm_due,
+                                    'response' => 'awaiting',
+                                ],
+                                [
+                                    'region_id' => $contract->region_id,
+                                    'customer_id' => $contract->customer_id,
+                                    'site_id' => $contract->site_id,
+                                    'contract_ref' => $contract->contract_ref,
+                                    'job_ref' => $contract->job_ref,
+                                    'customer_name' => $contract->customer_name,
+                                    'site_name' => $contract->site_name,
+                                    'reminder_sent' => $today,
+                                ]
+                            );
+
+                            $sent++;
+                        } catch (\Throwable $e) {
+                            $log->update([
+                                'status' => NotificationLog::STATUS_FAILED,
+                                'error_message' => $e->getMessage(),
+                            ]);
+                            $failed++;
                         }
                     }
-
-                    $log->update(['status' => NotificationLog::STATUS_SENT, 'sent_at' => now()]);
-
-                    $nextDue = $this->calculateNextEmailDue($contract->mailing_frequency, $today);
-                    $contract->update([
-                        'last_email_sent' => $today,
-                        'next_email_due' => $nextDue,
-                    ]);
-
-                    // Ensure an awaiting response row exists linked via FKs
-                    Response::updateOrCreate(
-                        [
-                            'contract_id' => $contract->id,
-                            'ppm_due' => $contract->next_ppm_due,
-                            'response' => 'awaiting',
-                        ],
-                        [
-                            'region_id' => $contract->region_id,
-                            'customer_id' => $contract->customer_id,
-                            'site_id' => $contract->site_id,
-                            'contract_ref' => $contract->contract_ref,
-                            'job_ref' => $contract->job_ref,
-                            'customer_name' => $contract->customer_name,
-                            'site_name' => $contract->site_name,
-                            'reminder_sent' => $today,
-                        ]
-                    );
-
-                    $sent++;
-                } catch (\Throwable $e) {
-                    $log->update([
-                        'status' => NotificationLog::STATUS_FAILED,
-                        'error_message' => $e->getMessage(),
-                    ]);
-                    $failed++;
-                }
-            }
+                });
         }
 
         // 2. Contract Expiry Reminders
