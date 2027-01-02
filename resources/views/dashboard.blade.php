@@ -289,10 +289,13 @@
                         <span class="small fw-semibold"><i class="bi bi-calendar-x text-danger me-2"></i>Expiring (30 Days)</span>
                         <span class="fw-bold">{{ $expiringContracts }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
                     </a>
-                    <a href="{{ route('customers.index') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light text-decoration-none text-dark">
+                    <a href="{{ route('customers.index') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light text-decoration-none text-dark mb-3">
                         <span class="small fw-semibold"><i class="bi bi-person-exclamation text-secondary me-2"></i>Customers w/o Contract</span>
                         <span class="fw-bold">{{ $noContract }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
                     </a>
+                    <div class="pt-2 border-top" style="height: 170px;">
+                        <canvas id="reminderStatsChart"></canvas>
+                    </div>
                 </div>
             </div>
         </div>
@@ -511,6 +514,45 @@ document.addEventListener('DOMContentLoaded', () => {
                 ppmChart.update();
             });
         }
+    }
+
+    // 3. Automated Reminder Stats Horizontal Bar Chart
+    const reminderCtx = document.getElementById('reminderStatsChart');
+    if (reminderCtx) {
+        new Chart(reminderCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Sent', 'Pending', 'Responses', 'Expiring', 'No Contract'],
+                datasets: [{
+                    data: [{{ $reminderSent }}, {{ $reminderPending }}, {{ $reminderResponded }}, {{ $expiringContracts }}, {{ $noContract }}],
+                    backgroundColor: ['#10b981', '#f59e0b', '#3b82f6', '#ef4444', '#64748b'],
+                    borderRadius: 6,
+                    barThickness: 12
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: modernTooltip
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        border: { display: false },
+                        grid: { color: '#f1f5f9' },
+                        ticks: { precision: 0, font: { size: 10 }, color: '#64748b' }
+                    },
+                    y: {
+                        border: { display: false },
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '600' }, color: '#334155' }
+                    }
+                }
+            }
+        });
     }
 });
 </script>
