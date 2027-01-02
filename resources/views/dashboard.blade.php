@@ -1,28 +1,42 @@
 <x-app-layout>
 <style>
     .db-hero {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-        border-radius: 18px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0b1120 0%, #172554 55%, #1e3a8a 100%);
+        border-radius: 20px;
         color: #fff;
-        padding: 1.5rem 1.75rem;
-        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+        padding: 1.75rem 2rem;
+        box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.35);
+    }
+    .db-hero::after {
+        content: "";
+        position: absolute;
+        top: -60px;
+        right: -60px;
+        width: 240px;
+        height: 240px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.32) 0%, rgba(255, 107, 53, 0) 70%);
+        pointer-events: none;
     }
     .db-kpi {
-        background: #fff;
+        background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 1.1rem 1.25rem;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        border-radius: 16px;
+        padding: 1.15rem 1.25rem;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -12px rgba(15, 23, 42, 0.12);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         height: 100%;
     }
     .db-kpi:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+        transform: translateY(-3px);
+        border-color: #cbd5e1;
+        box-shadow: 0 16px 32px -16px rgba(15, 23, 42, 0.2);
     }
     .db-kpi-icon {
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         border-radius: 12px;
         display: inline-flex;
         align-items: center;
@@ -30,20 +44,29 @@
         font-size: 1.2rem;
     }
     .db-card {
-        background: #fff;
+        background: #ffffff;
         border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+        border-radius: 18px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.16);
         overflow: hidden;
         height: 100%;
     }
     .db-card-header {
-        padding: 0.95rem 1.25rem;
-        border-bottom: 1px solid #e2e8f0;
-        background: #f8fafc;
+        padding: 1.05rem 1.35rem;
+        border-bottom: 1px solid #f1f5f9;
+        background: #ffffff;
         display: flex;
         justify-content: space-between;
         align-items: center;
+    }
+    .db-stat-link {
+        transition: background-color 0.16s ease, transform 0.16s ease, border-color 0.16s ease;
+        border: 1px solid transparent;
+    }
+    .db-stat-link:hover {
+        background-color: #eef2ff !important;
+        border-color: #c7d2fe;
+        transform: translateX(3px);
     }
 </style>
 
