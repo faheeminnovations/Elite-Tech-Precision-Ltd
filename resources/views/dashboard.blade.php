@@ -265,14 +265,39 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    // 1. Regions Bar Chart
+    Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    Chart.defaults.color = '#64748b';
+
+    const modernTooltip = {
+        backgroundColor: '#0f172a',
+        titleColor: '#f8fafc',
+        bodyColor: '#e2e8f0',
+        borderColor: 'rgba(148, 163, 184, 0.2)',
+        borderWidth: 1,
+        padding: 12,
+        cornerRadius: 10,
+        displayColors: true,
+        boxPadding: 6,
+        usePointStyle: true
+    };
+
+    // 1. Modern Regions Gradient Bar Chart
     const regionLabels = @json($regionStats->pluck('name'));
     const regionSites = @json($regionStats->pluck('sites_count'));
     const regionContracts = @json($regionStats->pluck('contracts_count'));
 
     const regionCtx = document.getElementById('regionChart');
     if (regionCtx) {
-        new Chart(regionCtx, {
+        const ctx = regionCtx.getContext('2d');
+        const sitesGradient = ctx.createLinearGradient(0, 0, 0, 260);
+        sitesGradient.addColorStop(0, '#3b82f6');
+        sitesGradient.addColorStop(1, '#6366f1');
+
+        const contractsGradient = ctx.createLinearGradient(0, 0, 0, 260);
+        contractsGradient.addColorStop(0, '#ff6b35');
+        contractsGradient.addColorStop(1, '#f97316');
+
+        new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: regionLabels.length ? regionLabels : ['No Data'],
@@ -280,28 +305,86 @@ document.addEventListener('DOMContentLoaded', () => {
                     {
                         label: 'Sites',
                         data: regionSites.length ? regionSites : [0],
-                        backgroundColor: '#3b82f6',
-                        borderRadius: 6
+                        backgroundColor: sitesGradient,
+                        hoverBackgroundColor: '#2563eb',
+                        borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+                        borderSkipped: false,
+                        barPercentage: 0.72,
+                        categoryPercentage: 0.62,
+                        maxBarThickness: 36
                     },
                     {
                         label: 'Contracts',
                         data: regionContracts.length ? regionContracts : [0],
-                        backgroundColor: '#ff6b35',
-                        borderRadius: 6
+                        backgroundColor: contractsGradient,
+                        hoverBackgroundColor: '#ea580c',
+                        borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+                        borderSkipped: false,
+                        barPercentage: 0.72,
+                        categoryPercentage: 0.62,
+                        maxBarThickness: 36
                     }
                 ]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: { legend: { position: 'top' } },
-                scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        align: 'end',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            padding: 16,
+                            font: { size: 12, weight: '600' }
+                        }
+                    },
+                    tooltip: modernTooltip
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        border: { display: false },
+                        ticks: { font: { size: 11, weight: '500' }, color: '#475569' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        border: { display: false, dash: [4, 4] },
+                        grid: { color: '#e2e8f0', tickLength: 0 },
+                        ticks: { precision: 0, padding: 8, font: { size: 11 }, color: '#64748b' }
+                    }
+                }
             }
         });
     }
 
-    // 2. PPM Status Doughnut Chart
+    // 2. Modern PPM Status Ring Chart with Center KPI
     const onTrack = Math.max(0, {{ $totalContracts }} - {{ $overduePpms }} - {{ $upcomingPpms }});
+    const totalContracts = {{ $totalContracts }};
+    const centerTextPlugin = {
+        id: 'centerText',
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+            const cx = (chartArea.left + chartArea.right) / 2;
+            const cy = (chartArea.top + chartArea.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '800 26px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText(totalContracts, cx, cy - 8);
+            ctx.font = '600 11px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('TOTAL CONTRACTS', cx, cy + 14);
+            ctx.restore();
+        }
+    };
+
     const ppmCtx = document.getElementById('ppmStatusChart');
     if (ppmCtx) {
         new Chart(ppmCtx, {
@@ -311,14 +394,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 datasets: [{
                     data: [{{ $overduePpms }}, {{ $upcomingPpms }}, onTrack, {{ $expiringContracts }}],
                     backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'],
-                    borderWidth: 0
+                    hoverBackgroundColor: ['#dc2626', '#d97706', '#059669', '#2563eb'],
+                    borderColor: '#ffffff',
+                    borderWidth: 3,
+                    borderRadius: 8,
+                    hoverOffset: 8
                 }]
             },
+            plugins: [centerTextPlugin],
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '64%',
-                plugins: { legend: { position: 'bottom' } }
+                cutout: '72%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            boxWidth: 8,
+                            boxHeight: 8,
+                            padding: 14,
+                            font: { size: 12, weight: '600' },
+                            color: '#334155'
+                        }
+                    },
+                    tooltip: {
+                        ...modernTooltip,
+                        callbacks: {
+                            label(context) {
+                                const value = context.raw || 0;
+                                const sum = context.dataset.data.reduce((a, b) => a + b, 0) || 1;
+                                const pct = ((value / sum) * 100).toFixed(1);
+                                return ` ${context.label}: ${value} (${pct}%)`;
+                            }
+                        }
+                    }
+                }
             }
         });
     }
