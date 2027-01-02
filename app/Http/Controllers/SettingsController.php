@@ -27,7 +27,23 @@ class SettingsController extends Controller
             'timezone' => 'required|string',
             'currency' => 'required|string',
             'date_format' => 'required|string',
-            'reminder_email' => 'required|email',
+            'reminder_email' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    $emails = array_filter(array_map('trim', explode(',', (string) $value)));
+                    if (empty($emails)) {
+                        $fail('The reminder email field is required.');
+                        return;
+                    }
+                    foreach ($emails as $email) {
+                        if (! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                            $fail('Each reminder email must be a valid email address: ' . $email);
+                            return;
+                        }
+                    }
+                },
+            ],
             'reminder_lead_time' => 'required|string',
             'enable_email_notifications' => 'nullable|boolean',
         ], [
