@@ -236,26 +236,26 @@
                     <span class="badge bg-success-subtle text-success">Live</span>
                 </div>
                 <div class="p-3">
-                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2">
+                    <a href="{{ route('reports') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2 text-decoration-none text-dark">
                         <span class="small fw-semibold"><i class="bi bi-send-check text-success me-2"></i>Emails Sent</span>
-                        <span class="fw-bold">{{ $reminderSent }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2">
+                        <span class="fw-bold">{{ $reminderSent }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
+                    </a>
+                    <a href="{{ route('schedule.index') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2 text-decoration-none text-dark">
                         <span class="small fw-semibold"><i class="bi bi-hourglass-split text-warning me-2"></i>Pending Emails</span>
-                        <span class="fw-bold">{{ $reminderPending }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2">
+                        <span class="fw-bold">{{ $reminderPending }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
+                    </a>
+                    <a href="{{ route('responses.index') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2 text-decoration-none text-dark">
                         <span class="small fw-semibold"><i class="bi bi-reply-all text-primary me-2"></i>Customer Responses</span>
-                        <span class="fw-bold">{{ $reminderResponded }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2">
+                        <span class="fw-bold">{{ $reminderResponded }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
+                    </a>
+                    <a href="{{ route('contracts.index') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light mb-2 text-decoration-none text-dark">
                         <span class="small fw-semibold"><i class="bi bi-calendar-x text-danger me-2"></i>Expiring (30 Days)</span>
-                        <span class="fw-bold">{{ $expiringContracts }}</span>
-                    </div>
-                    <div class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light">
+                        <span class="fw-bold">{{ $expiringContracts }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
+                    </a>
+                    <a href="{{ route('customers.index') }}" class="d-flex justify-content-between align-items-center p-2 rounded-3 bg-light text-decoration-none text-dark">
                         <span class="small fw-semibold"><i class="bi bi-person-exclamation text-secondary me-2"></i>Customers w/o Contract</span>
-                        <span class="fw-bold">{{ $noContract }}</span>
-                    </div>
+                        <span class="fw-bold">{{ $noContract }} <i class="bi bi-chevron-right small text-muted ms-1"></i></span>
+                    </a>
                 </div>
             </div>
         </div>
