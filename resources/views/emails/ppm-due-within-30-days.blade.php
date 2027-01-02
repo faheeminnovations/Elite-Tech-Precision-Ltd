@@ -111,7 +111,7 @@
             
             @if($reminderType === 'customer')
                 <p>Please ensure that your facility is accessible and any necessary preparations are made before the scheduled maintenance visit.</p>
-                <p>If you need to reschedule or have any questions, please contact us at support@devfaheem.com.</p>
+                <p>If you need to reschedule or have any questions, please contact us at sales@elitedoors.ie.</p>
             @else
                 <p><strong>Action Required:</strong></p>
                 <ul>
@@ -144,7 +144,7 @@
         </div>
         <div class="footer">
             <p>This is an automated reminder from PMP APP - Elite Tech Precision Ltd</p>
-            <p>For questions, contact support@devfaheem.com</p>
+            <p>For questions, contact sales@elitedoors.ie</p>
         </div>
     </div>
 </body>

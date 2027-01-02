@@ -107,7 +107,7 @@ class SendPPMReminders extends Command
             if (! $customer) {
                 continue;
             }
-            $daysUntilDue = $contract->next_ppm_due->diffInDays($today);
+            $daysUntilDue = (int) round($today->startOfDay()->diffInDays($contract->next_ppm_due->startOfDay(), false));
             
             // Send internal reminder
             try {
