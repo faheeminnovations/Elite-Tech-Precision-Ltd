@@ -167,9 +167,15 @@
     <div class="row g-3 mb-4">
         <div class="col-lg-7">
             <div class="db-card">
-                <div class="db-card-header">
-                    <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Sites & Contracts by Region</h6>
-                    <span class="badge bg-light text-muted border">Live</span>
+                <div class="db-card-header flex-wrap gap-2">
+                    <div>
+                        <h6 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Sites & Contracts by Region</h6>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" id="regionChartFilters">
+                        <button type="button" class="btn btn-dark active" data-filter="all">All</button>
+                        <button type="button" class="btn btn-outline-secondary" data-filter="sites">Sites</button>
+                        <button type="button" class="btn btn-outline-secondary" data-filter="contracts">Contracts</button>
+                    </div>
                 </div>
                 <div class="p-3" style="height: 290px;">
                     <canvas id="regionChart"></canvas>
@@ -178,9 +184,17 @@
         </div>
         <div class="col-lg-5">
             <div class="db-card">
-                <div class="db-card-header">
-                    <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-warning me-2"></i>PPM Schedule Breakdown</h6>
-                    <span class="badge bg-light text-muted border">Live</span>
+                <div class="db-card-header flex-wrap gap-2">
+                    <div>
+                        <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill text-warning me-2"></i>PPM Schedule Breakdown</h6>
+                    </div>
+                    <select class="form-select form-select-sm w-auto" id="ppmChartFilter" aria-label="Filter PPM Schedule Breakdown">
+                        <option value="all">All Statuses</option>
+                        <option value="0">Overdue</option>
+                        <option value="1">Due Next 30 Days</option>
+                        <option value="2">On Track</option>
+                        <option value="3">Expiring Soon</option>
+                    </select>
                 </div>
                 <div class="p-3 d-flex align-items-center justify-content-center" style="height: 290px;">
                     <canvas id="ppmStatusChart"></canvas>
@@ -304,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
         usePointStyle: true
     };
 
-    // 1. Modern Regions Gradient Bar Chart
+    // 1. Smooth Area + Dashed Line Chart (Regions) with Filter
     const regionLabels = @json($regionStats->pluck('name'));
     const regionSites = @json($regionStats->pluck('sites_count'));
     const regionContracts = @json($regionStats->pluck('contracts_count'));
@@ -312,40 +326,43 @@ document.addEventListener('DOMContentLoaded', () => {
     const regionCtx = document.getElementById('regionChart');
     if (regionCtx) {
         const ctx = regionCtx.getContext('2d');
-        const sitesGradient = ctx.createLinearGradient(0, 0, 0, 260);
-        sitesGradient.addColorStop(0, '#3b82f6');
-        sitesGradient.addColorStop(1, '#6366f1');
+        const areaGradient = ctx.createLinearGradient(0, 0, 0, 260);
+        areaGradient.addColorStop(0, 'rgba(59, 130, 246, 0.28)');
+        areaGradient.addColorStop(1, 'rgba(59, 130, 246, 0.01)');
 
-        const contractsGradient = ctx.createLinearGradient(0, 0, 0, 260);
-        contractsGradient.addColorStop(0, '#ff6b35');
-        contractsGradient.addColorStop(1, '#f97316');
-
-        new Chart(ctx, {
-            type: 'bar',
+        const regionChart = new Chart(ctx, {
+            type: 'line',
             data: {
                 labels: regionLabels.length ? regionLabels : ['No Data'],
                 datasets: [
                     {
                         label: 'Sites',
                         data: regionSites.length ? regionSites : [0],
-                        backgroundColor: sitesGradient,
-                        hoverBackgroundColor: '#2563eb',
-                        borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
-                        borderSkipped: false,
-                        barPercentage: 0.72,
-                        categoryPercentage: 0.62,
-                        maxBarThickness: 36
+                        borderColor: '#3b82f6',
+                        backgroundColor: areaGradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.42,
+                        pointRadius: 4,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#3b82f6',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
                     },
                     {
                         label: 'Contracts',
                         data: regionContracts.length ? regionContracts : [0],
-                        backgroundColor: contractsGradient,
-                        hoverBackgroundColor: '#ea580c',
-                        borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
-                        borderSkipped: false,
-                        barPercentage: 0.72,
-                        categoryPercentage: 0.62,
-                        maxBarThickness: 36
+                        borderColor: '#0f172a',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2.5,
+                        borderDash: [6, 5],
+                        fill: false,
+                        tension: 0.42,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        pointBackgroundColor: '#ff6b35',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2
                     }
                 ]
             },
@@ -359,9 +376,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         align: 'end',
                         labels: {
                             usePointStyle: true,
-                            pointStyle: 'circle',
-                            boxWidth: 8,
-                            boxHeight: 8,
+                            pointStyle: 'line',
+                            boxWidth: 18,
                             padding: 16,
                             font: { size: 12, weight: '600' }
                         }
@@ -376,18 +392,40 @@ document.addEventListener('DOMContentLoaded', () => {
                     },
                     y: {
                         beginAtZero: true,
-                        border: { display: false, dash: [4, 4] },
+                        border: { display: false },
                         grid: { color: '#e2e8f0', tickLength: 0 },
                         ticks: { precision: 0, padding: 8, font: { size: 11 }, color: '#64748b' }
                     }
                 }
             }
         });
+
+        document.querySelectorAll('#regionChartFilters button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#regionChartFilters button').forEach(b => {
+                    b.classList.remove('btn-dark', 'active');
+                    b.classList.add('btn-outline-secondary');
+                });
+                btn.classList.remove('btn-outline-secondary');
+                btn.classList.add('btn-dark', 'active');
+
+                const filter = btn.dataset.filter;
+                regionChart.data.datasets[0].hidden = (filter === 'contracts');
+                regionChart.data.datasets[1].hidden = (filter === 'sites');
+                regionChart.update();
+            });
+        });
     }
 
-    // 2. Modern PPM Status Ring Chart with Center KPI
+    // 2. Thick Ring Chart with Percentage Labels, Center 100% & Filter
     const onTrack = Math.max(0, {{ $totalContracts }} - {{ $overduePpms }} - {{ $upcomingPpms }});
-    const totalContracts = {{ $totalContracts }};
+    const ppmBaseLabels = ['Overdue', 'Due Next 30 Days', 'On Track', 'Expiring Soon'];
+    const ppmBaseData = [{{ $overduePpms }}, {{ $upcomingPpms }}, onTrack, {{ $expiringContracts }}];
+    const ppmBaseColors = ['#ef4444', '#f59e0b', '#10b981', '#0f172a'];
+    const ppmTotal = ppmBaseData.reduce((a, b) => a + b, 0) || 1;
+    let centerLabelTop = '100%';
+    let centerLabelSub = 'ALL STATUSES';
+
     const centerTextPlugin = {
         id: 'centerText',
         afterDraw(chart) {
@@ -398,29 +436,29 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.save();
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = '800 26px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.font = '800 28px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
             ctx.fillStyle = '#0f172a';
-            ctx.fillText(totalContracts, cx, cy - 8);
-            ctx.font = '600 11px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillText(centerLabelTop, cx, cy - 6);
+            ctx.font = '600 10px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
             ctx.fillStyle = '#64748b';
-            ctx.fillText('TOTAL CONTRACTS', cx, cy + 14);
+            ctx.fillText(centerLabelSub, cx, cy + 16);
             ctx.restore();
         }
     };
 
     const ppmCtx = document.getElementById('ppmStatusChart');
     if (ppmCtx) {
-        new Chart(ppmCtx, {
+        const ppmChart = new Chart(ppmCtx, {
             type: 'doughnut',
             data: {
-                labels: ['Overdue', 'Due Next 30 Days', 'On Track', 'Expiring Soon'],
+                labels: ppmBaseLabels.map((l, i) => `${l} (${((ppmBaseData[i] / ppmTotal) * 100).toFixed(0)}%)`),
                 datasets: [{
-                    data: [{{ $overduePpms }}, {{ $upcomingPpms }}, onTrack, {{ $expiringContracts }}],
-                    backgroundColor: ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'],
-                    hoverBackgroundColor: ['#dc2626', '#d97706', '#059669', '#2563eb'],
+                    data: [...ppmBaseData],
+                    backgroundColor: [...ppmBaseColors],
+                    hoverBackgroundColor: ['#dc2626', '#d97706', '#059669', '#1e293b'],
                     borderColor: '#ffffff',
                     borderWidth: 3,
-                    borderRadius: 8,
+                    borderRadius: 6,
                     hoverOffset: 8
                 }]
             },
@@ -428,7 +466,7 @@ document.addEventListener('DOMContentLoaded', () => {
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '72%',
+                cutout: '62%',
                 plugins: {
                     legend: {
                         position: 'bottom',
@@ -437,8 +475,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             pointStyle: 'circle',
                             boxWidth: 8,
                             boxHeight: 8,
-                            padding: 14,
-                            font: { size: 12, weight: '600' },
+                            padding: 12,
+                            font: { size: 11, weight: '600' },
                             color: '#334155'
                         }
                     },
@@ -447,15 +485,32 @@ document.addEventListener('DOMContentLoaded', () => {
                         callbacks: {
                             label(context) {
                                 const value = context.raw || 0;
-                                const sum = context.dataset.data.reduce((a, b) => a + b, 0) || 1;
-                                const pct = ((value / sum) * 100).toFixed(1);
-                                return ` ${context.label}: ${value} (${pct}%)`;
+                                const pct = ((value / ppmTotal) * 100).toFixed(1);
+                                return ` ${ppmBaseLabels[context.dataIndex] ?? context.label}: ${value} (${pct}%)`;
                             }
                         }
                     }
                 }
             }
         });
+
+        const ppmFilter = document.getElementById('ppmChartFilter');
+        if (ppmFilter) {
+            ppmFilter.addEventListener('change', () => {
+                const val = ppmFilter.value;
+                if (val === 'all') {
+                    ppmChart.data.datasets[0].backgroundColor = [...ppmBaseColors];
+                    centerLabelTop = '100%';
+                    centerLabelSub = 'ALL STATUSES';
+                } else {
+                    const idx = parseInt(val, 10);
+                    ppmChart.data.datasets[0].backgroundColor = ppmBaseColors.map((c, i) => i === idx ? c : '#e2e8f0');
+                    centerLabelTop = `${((ppmBaseData[idx] / ppmTotal) * 100).toFixed(0)}%`;
+                    centerLabelSub = ppmBaseLabels[idx].toUpperCase();
+                }
+                ppmChart.update();
+            });
+        }
     }
 });
 </script>
