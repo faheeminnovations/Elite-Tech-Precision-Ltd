@@ -12,22 +12,35 @@ use App\Models\Response;
 use App\Models\Service;
 use App\Services\AreaScheduleService;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(AreaScheduleService $scheduleService): View
+    public function index(Request $request, AreaScheduleService $scheduleService): View
     {
         $today = Carbon::today();
         $in30Days = $today->copy()->addDays(30);
 
-        $liveContracts = Contract::whereHas('customer')->whereNotIn('status', ['cancelled', 'expired']);
-        $liveServices = Service::whereHas('customer');
-        $liveResponses = Response::whereHas('customer');
+        $selectedRegion = $request->integer('region_id') ?: null;
+        $selectedStatus = $request->string('status')->toString() ?: 'all';
+        $regions = Region::orderBy('name')->get(['id', 'name']);
 
-        $totalCustomers = Customer::count();
-        $totalSites = CustomerSite::whereHas('customer')->count();
-        $totalDoors = Door::whereHas('customerSite.customer')->count();
+        $liveContracts = Contract::whereHas('customer')
+            ->whereNotIn('status', ['cancelled', 'expired'])
+            ->when($selectedRegion, fn ($q) => $q->where('region_id', $selectedRegion));
+        $liveServices = Service::whereHas('customer')
+            ->when($selectedRegion, fn ($q) => $q->where('region_id', $selectedRegion));
+        $liveResponses = Response::whereHas('customer')
+            ->when($selectedRegion, fn ($q) => $q->where('region_id', $selectedRegion));
+
+        $totalCustomers = Customer::when($selectedRegion, fn ($q) => $q->where('region_id', $selectedRegion))->count();
+        $totalSites = CustomerSite::whereHas('customer')
+            ->when($selectedRegion, fn ($q) => $q->where('region_id', $selectedRegion))
+            ->count();
+        $totalDoors = Door::whereHas('customerSite.customer')
+            ->when($selectedRegion, fn ($q) => $q->whereHas('customerSite', fn ($sq) => $sq->where('region_id', $selectedRegion)))
+            ->count();
         $totalContracts = (clone $liveContracts)->count();
         $totalServices = (clone $liveServices)->count();
 
@@ -60,8 +73,12 @@ class DashboardController extends Controller
             ->whereHas('customer')
             ->whereNotIn('status', ['cancelled', 'expired'])
             ->whereNotNull('next_ppm_due')
+            ->when($selectedRegion, fn ($q) => $q->where('region_id', $selectedRegion))
+            ->when($selectedStatus === 'overdue', fn ($q) => $q->whereDate('next_ppm_due', '<', $today))
+            ->when($selectedStatus === 'due_30', fn ($q) => $q->whereDate('next_ppm_due', '>=', $today)->whereDate('next_ppm_due', '<=', $in30Days))
+            ->when($selectedStatus === 'expiring', fn ($q) => $q->whereNotNull('expiry_date')->whereDate('expiry_date', '>=', $today)->whereDate('expiry_date', '<=', $in30Days))
             ->orderBy('next_ppm_due')
-            ->limit(6)
+            ->limit(8)
             ->get();
 
         $recentResponses = Response::with(['customer', 'site'])
@@ -118,6 +135,9 @@ class DashboardController extends Controller
             'pipelineCompletedYtd',
             'upcomingContracts',
             'recentResponses',
+            'regions',
+            'selectedRegion',
+            'selectedStatus',
             'recentServices',
             'reminderSent',
             'reminderPending',

@@ -93,6 +93,34 @@
         </div>
     </div>
 
+    <!-- Global Dashboard Filter Bar -->
+    <form method="GET" action="{{ route('dashboard') }}" class="db-card mb-4">
+        <div class="p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="small fw-bold text-uppercase text-muted" style="letter-spacing: 0.06em;">
+                <i class="bi bi-funnel-fill text-primary me-1"></i>Filter Dashboard
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <select name="region_id" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                    <option value="">All Regions</option>
+                    @foreach($regions as $r)
+                        <option value="{{ $r->id }}" @selected($selectedRegion == $r->id)>{{ $r->name }}</option>
+                    @endforeach
+                </select>
+                <select name="status" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                    <option value="all" @selected($selectedStatus === 'all')>All Statuses</option>
+                    <option value="overdue" @selected($selectedStatus === 'overdue')>Overdue PPMs</option>
+                    <option value="due_30" @selected($selectedStatus === 'due_30')>Due Next 30 Days</option>
+                    <option value="expiring" @selected($selectedStatus === 'expiring')>Expiring (30 Days)</option>
+                </select>
+                @if($selectedRegion || $selectedStatus !== 'all')
+                    <a href="{{ route('dashboard') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-x-circle me-1"></i>Reset
+                    </a>
+                @endif
+            </div>
+        </div>
+    </form>
+
     <!-- Live KPI Grid -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4 col-xl-2">
